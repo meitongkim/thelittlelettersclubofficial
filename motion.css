@@ -1,0 +1,123 @@
+/* ==========================================================================
+   TLLC motion system v2
+   Shared tokens + reusable scrapbook motion components.
+   Rules: animate transform/opacity only; elements keep their space (no layout
+   shift); decorative loops pause off-screen; everything stops under
+   prefers-reduced-motion; nothing here blocks clicks, forms or navigation.
+   See MOTION.md for usage.
+   ========================================================================== */
+:root {
+  /* durations */
+  --m-instant: 90ms;
+  --m-fast: 160ms;
+  --m-base: 240ms;
+  --m-slow: 380ms;
+  --m-reveal: 560ms;
+  --m-stagger: 90ms;          /* per-item delay in a sequence (use --i) */
+  /* easings */
+  --m-ease-out: cubic-bezier(.2, .8, .25, 1);      /* settle */
+  --m-ease-in-out: cubic-bezier(.45, 0, .2, 1);    /* move */
+  --m-ease-pop: cubic-bezier(.2, .9, .3, 1.35);    /* sticker overshoot */
+  --m-ease-paper: cubic-bezier(.3, .7, .2, 1);     /* paper falling into place */
+  /* distances */
+  --m-rise: 18px;
+  --m-lift: -6px;
+  --m-shadow-rest: 0 6px 14px rgba(88, 60, 48, .12), 0 1px 0 rgba(88, 60, 48, .06);
+  --m-shadow-lift: 0 16px 28px rgba(88, 60, 48, .18), 0 2px 0 rgba(88, 60, 48, .05);
+}
+
+/* ---- Paper reveal: content rises into place when scrolled into view.
+   Hidden only when motion.js is running (html.m-js) and motion is allowed,
+   so content is always visible without JS. Use style="--i: n" to stagger. */
+@media (prefers-reduced-motion: no-preference) {
+  html.m-js [data-reveal]:not([data-in]) { opacity: 0; transform: translate3d(0, var(--m-rise), 0) rotate(var(--m-tilt, 0deg)); }
+  html.m-js [data-reveal] { transition: opacity var(--m-reveal) var(--m-ease-paper), transform var(--m-reveal) var(--m-ease-paper); transition-delay: calc(var(--i, 0) * var(--m-stagger)); }
+  html.m-js [data-reveal="pop"]:not([data-in]) { transform: scale(.86) rotate(var(--m-tilt, -4deg)); }
+  html.m-js [data-reveal="pop"] { transition-timing-function: var(--m-ease-pop); }
+  html.m-js [data-reveal="tape"]:not([data-in]) { transform: scaleX(.35) rotate(var(--m-tilt, -6deg)); }
+  html.m-js [data-reveal="tape"] { transition-duration: var(--m-slow); transform-origin: left center; }
+}
+
+/* ---- Sticker pop (one-shot, e.g. a stamp landing on a completed step) */
+.m-stamp { transform-origin: 50% 60%; }
+@media (prefers-reduced-motion: no-preference) {
+  html.m-js .m-stamp { opacity: 0; transform: scale(1.7) rotate(-18deg); transition: opacity var(--m-fast) linear, transform var(--m-slow) var(--m-ease-pop); transition-delay: calc(var(--i, 0) * var(--m-stagger) + 320ms); }
+  html.m-js [data-in] .m-stamp, html.m-js .m-stamp[data-in] { opacity: 1; transform: scale(1) rotate(var(--rot, -8deg)); }
+}
+@media (prefers-reduced-motion: reduce) { .m-stamp { transform: rotate(var(--rot, -8deg)); } }
+html:not(.m-js) .m-stamp { transform: rotate(var(--rot, -8deg)); }
+
+/* ---- Polaroid lift: rests at --rot, lifts and straightens on hover/focus. */
+.m-polaroid { transform: rotate(var(--rot, 0deg)); box-shadow: var(--m-shadow-rest); transition: transform var(--m-base) var(--m-ease-out), box-shadow var(--m-base) var(--m-ease-out); will-change: auto; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .m-polaroid:hover { transform: translate3d(0, var(--m-lift), 0) rotate(0deg) scale(1.02); box-shadow: var(--m-shadow-lift); z-index: 3; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .m-polaroid:focus-visible, .m-polaroid:focus-within { transform: translate3d(0, var(--m-lift), 0) rotate(0deg); box-shadow: var(--m-shadow-lift); z-index: 3; }
+  .m-polaroid:active { transform: translate3d(0, -2px, 0) rotate(0deg) scale(.99); transition-duration: var(--m-instant); }
+}
+@media (prefers-reduced-motion: reduce) { .m-polaroid { transition: box-shadow var(--m-fast) linear; } .m-polaroid:hover, .m-polaroid:focus-within { box-shadow: var(--m-shadow-lift); } }
+
+/* ---- Tilt-on-hover for small polaroids/stickers inside cards (subtle) */
+.m-tilt { transform: rotate(var(--rot, -3deg)); transition: transform var(--m-base) var(--m-ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .m-tilt-host:hover .m-tilt, .m-tilt:hover { transform: rotate(calc(var(--rot, -3deg) * -1)) translate3d(0, -3px, 0); } }
+
+/* ---- Gentle decorative loops. Only run while on screen (data-loop + data-in),
+   and never under reduced motion. Transforms only, long and slow. */
+@keyframes m-sway { from { transform: rotate(calc(var(--amp, 1.2deg) * -1)); } to { transform: rotate(var(--amp, 1.2deg)); } }
+@keyframes m-drift { from { transform: translate3d(calc(var(--dx, 6px) * -1), 0, 0); } to { transform: translate3d(var(--dx, 6px), 0, 0); } }
+@keyframes m-bob { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--dy, -6px), 0); } }
+@keyframes m-twinkle { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.m-js .m-sway[data-loop][data-in] { animation: m-sway var(--dur, 7s) ease-in-out infinite alternate; transform-origin: var(--origin, 50% 100%); }
+  html.m-js .m-drift[data-loop][data-in] { animation: m-drift var(--dur, 14s) ease-in-out infinite alternate; }
+  html.m-js .m-bob[data-loop][data-in] { animation: m-bob var(--dur, 3.2s) ease-in-out infinite alternate; }
+  html.m-js .m-twinkle[data-loop][data-in] { animation: m-twinkle var(--dur, 2.6s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
+}
+
+/* ---- Floating heart (one-shot on hover/focus of a host) */
+.m-heart-host { position: relative; }
+.m-heart { position: absolute; left: var(--hx, 50%); top: var(--hy, 0); width: 26px; height: auto; pointer-events: none; opacity: 0; transform: translate3d(-50%, 6px, 0) scale(.6); }
+@media (prefers-reduced-motion: no-preference) {
+  .m-heart { transition: opacity var(--m-fast) linear, transform var(--m-reveal) var(--m-ease-out); }
+  .m-heart-host:hover .m-heart, .m-heart-host:focus-visible .m-heart { opacity: 1; transform: translate3d(-50%, -34px, 0) scale(1) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) { .m-heart-host:hover .m-heart, .m-heart-host:focus-visible .m-heart { opacity: 1; transform: translate3d(-50%, -20px, 0); } }
+
+/* ---- Page turn / folded insert: content unfolds from a crease.
+   Toggle by rendering .m-fold with .is-open (or by mounting it). */
+.m-fold { transform-origin: 50% 0; }
+@keyframes m-unfold { 0% { opacity: 0; transform: perspective(900px) rotateX(-78deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: perspective(900px) rotateX(0deg); } }
+@keyframes m-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .m-fold.is-open, .m-fold[data-open] { animation: m-unfold var(--m-slow) var(--m-ease-paper) both; } }
+@media (prefers-reduced-motion: reduce) { .m-fold.is-open, .m-fold[data-open] { animation: m-fade-in var(--m-instant) linear both; } }
+
+/* ---- Filter transitions: items fade/scale back in when a filter changes (re-mount) */
+@keyframes m-settle { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .m-settle { animation: m-settle var(--m-base) var(--m-ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); } }
+
+/* ---- Decorative parallax (scroll-linked, compositor-only, where supported) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes m-parallax { from { transform: translate3d(0, calc(var(--px, 18px) * 1), 0); } to { transform: translate3d(0, calc(var(--px, 18px) * -1), 0); } }
+    .m-parallax { animation: m-parallax linear both; animation-timeline: view(); }
+  }
+}
+
+/* ---- Lumi expressions: stack two poses; the alternate shows on hover/focus of
+   the host or when the host has [data-lumi="alt"]. */
+.m-lumi { position: relative; display: inline-block; line-height: 0; }
+.m-lumi img { display: block; width: 100%; height: auto; }
+.m-lumi .m-lumi__alt { position: absolute; inset: 0; opacity: 0; }
+.m-lumi img { transition: opacity var(--m-fast) linear, transform var(--m-base) var(--m-ease-pop); }
+.m-lumi-host:hover .m-lumi .m-lumi__alt, .m-lumi-host:focus-within .m-lumi .m-lumi__alt, [data-lumi="alt"] .m-lumi .m-lumi__alt { opacity: 1; }
+.m-lumi-host:hover .m-lumi .m-lumi__base, .m-lumi-host:focus-within .m-lumi .m-lumi__base, [data-lumi="alt"] .m-lumi .m-lumi__base { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .m-lumi-host:hover .m-lumi img, [data-lumi="alt"] .m-lumi img { transform: translate3d(0, -4px, 0); } }
+
+/* ---- Decorative layers never take clicks or cover controls */
+.m-deco { pointer-events: none; user-select: none; }
+
+/* Reduced motion: final states, no loops, no transitions on decorative layers. */
+@media (prefers-reduced-motion: reduce) {
+  .m-sway, .m-drift, .m-bob, .m-twinkle, .m-parallax { animation: none !important; }
+}

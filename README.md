@@ -70,3 +70,11 @@ The EXCO application at `/exco/` is already live (Google Form https://forms.gle/
 **Little Postbox.** The first notes are kindness prompts drafted for TLLC review. Edit them in the home page `index.html` (search for `POSTBOX`).
 
 Generated from the TLLC Claude Design canvas.
+
+
+## What's in this version (December 2026)
+
+- Scrapbook redesign using the TLLC visual asset pack: new Lumi poses, hero composition, meadow footer.
+- Interactive Little Postbox on the home page; volunteer journey pathway; Polaroid gallery; Little Creators makers' journal; Events calendar (`/events/`).
+- Shared motion system: see `MOTION.md`. Where every image is used: see `ASSET_MAP.md`.
+- Newsletter postcards (home + footer) post to `/api/subscribe`. Until it is configured they show an honest "not open yet" message. Setup: `BACKEND.md`.

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events · The Little Letters Club</title>
+<meta name="description" content="The Little Letters Club's scrapbook calendar: upcoming, tentative and completed workshops and creative sessions, with venue and accessibility details.">
+<link rel="icon" href="/assets/8bda083cb5af8508bbc9696637fdb16f.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&amp;family=Fraunces:opsz,wght@9..144,400..700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/ds/llc/components/bundle.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/motion.css">
+<link rel="stylesheet" href="/scrapbook.css">
+<style>body{margin:0}</style>
+<script src="/js/preact.min.js"></script>
+<script src="/js/tllc-runtime.js"></script>
+<script src="/js/asset-ext.js"></script>
+<script src="/js/motion.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="font-family:sans-serif;padding:24px">The Little Letters Club website needs JavaScript turned on.</p></noscript>
+<script type="application/x-tllc-template" data-dc="Events">["\n\n",["div",{"class":"llc-root","style":"position: relative; width: 100%; min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; background: var(--warm-beige); color: var(--ink); font-family: var(--font-sans)"},["\n",["a",{"class":"skip","href":"#main"},["Skip to content"]],"\n",["div",{"style":"position: sticky; top: 0; z-index: 50"},[["dc-import",{"name":"Nav","current":"events","hint-size":"100%,96px"},[]]]],"\n",["main",{"id":"main"},["\n",["section",{"class":"sec ev2-hero","style":"padding-top: 0","aria-labelledby":"ev2-h1"},["\n",["img",{"class":"ev2-garland m-deco","src":"/assets/be9430c79a18552653bb0a7491bac8b0.webp","alt":"","aria-hidden":"true"},[]],"\n",["div",{"class":"wrap sec-head sec-head--center","style":"margin-bottom: 0; padding-top: 34px"},["\n",["p",{"class":"llc-eyebrow"},["Events"]],"\n",["h1",{"id":"ev2-h1","class":"llc-h1"},["Our little ",["span",{"class":"llc-hand accent","style":"font-size: 1.15em; font-weight: 700"},["calendar."]]]],"\n",["p",{"class":"lead","style":"max-width: 620px"},["Workshops and creative sessions, pinned up as soon as they are real. We only list what we know, and say clearly when something is still pencilled in."]],"\n",["ul",{"class":"ev2-legend","aria-label":"What the labels mean"},["\n",["li",{},[["span",{"class":"ev2-badge ev2-badge--upcoming"},["Upcoming"]]," confirmed date and venue"]],"\n",["li",{},[["span",{"class":"ev2-badge ev2-badge--tentative"},["Tentative"]]," being planned, details may change"]],"\n",["li",{},[["span",{"class":"ev2-badge ev2-badge--completed"},["Completed"]]," already happened"]],"\n"]],"\n"]],"\n"]],"\n\n",["sc-for",{"list":"{{groups}}","as":"g","hint-placeholder-count":"3"},["\n",["section",{"class":"sec ev2-group","aria-labelledby":"{{g.hid}}"},["\n",["div",{"class":"wrap"},["\n",["div",{"class":"ev2-ghead"},["\n",["h2",{"id":"{{g.hid}}","class":"hand-h ev2-gtitle"},["{{g.title}}"]],"\n",["p",{"class":"llc-caption"},["{{g.sub}}"]],"\n"]],"\n",["sc-if",{"value":"{{g.has}}","hint-placeholder-val":"{{true}}"},["\n",["ul",{"class":"ev2-cards"},["\n",["sc-for",{"list":"{{g.items}}","as":"e","hint-placeholder-count":"1"},["\n",["li",{"class":"ev2-cell","data-reveal":"","style":"--i: {{e.i}}"},["\n",["article",{"class":"{{e.cls}}","aria-labelledby":"{{e.tid}}"},["\n",["img",{"class":"ev2-tape m-deco","src":"{{e.tape}}","alt":"","aria-hidden":"true"},[]],"\n",["div",{"class":"ev2-date","aria-hidden":"true"},[["span",{"class":"ev2-date__m"},["{{e.month}}"]],["span",{"class":"ev2-date__d"},["{{e.day}}"]],["span",{"class":"ev2-date__y"},["{{e.year}}"]]]],"\n",["div",{"class":"ev2-body"},["\n",["span",{"class":"{{e.badgeCls}}"},["{{e.badge}}"]],"\n",["h3",{"id":"{{e.tid}}","class":"ev2-t"},["{{e.title}}"]],"\n",["p",{"class":"ev2-when"},[["span",{"class":"sr-only"},["When: "]],"{{e.whenText}}"]],"\n",["p",{"class":"ev2-sum"},["{{e.summary}}"]],"\n",["button",{"type":"button","class":"llc-btn llc-btn--secondary llc-btn--small","aria-haspopup":"dialog","onclick":"{{e.open}}"},["See details",["span",{"class":"sr-only"},[" for {{e.title}}"]]]],"\n"]],"\n",["img",{"class":"ev2-stamp m-deco","src":"{{e.stamp}}","alt":"","aria-hidden":"true"},[]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n",["sc-if",{"value":"{{g.empty}}","hint-placeholder-val":"{{false}}"},["\n",["div",{"class":"ev2-empty paper-card","data-reveal":""},["\n",["img",{"src":"{{g.emptyArt}}","alt":"","width":"{{g.ew}}","height":"{{g.eh}}","loading":"lazy"},[]],"\n",["div",{"class":"stack","style":"gap: 8px"},["\n",["p",{"class":"hand-h","style":"font-size: 28px"},["{{g.emptyTitle}}"]],"\n",["p",{"class":"llc-body","style":"margin: 0"},["{{g.emptyText}}"]],"\n"]],"\n"]],"\n"]],"\n",["sc-if",{"value":"{{g.isCompleted}}","hint-placeholder-val":"{{false}}"},["\n",["div",{"class":"ev2-photos"},["\n",["h3",{"class":"hand-h","style":"font-size: 26px"},["photos from past activities"]],"\n",["sc-if",{"value":"{{photosNone}}","hint-placeholder-val":"{{true}}"},["\n",["p",{"class":"llc-body muted","style":"margin: 0"},["Approved photographs will appear here after our first activities, and only once everyone in them, and our partners, have agreed. ",["a",{"class":"txt","href":"/gallery/"},["Visit the gallery"]]]],"\n"]],"\n",["ul",{"class":"ev2-photo-row"},["\n",["sc-for",{"list":"{{photos}}","as":"ph","hint-placeholder-count":"0"},["\n",["li",{},[["figure",{"class":"mk-pic m-polaroid","style":"--rot: {{ph.r}}deg"},[["img",{"src":"{{ph.src}}","alt":"{{ph.alt}}","loading":"lazy"},[]],["figcaption",{},["{{ph.caption}}"]]]]]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n\n",["section",{"class":"sec","style":"padding-top: 0","aria-label":"Stay in the loop"},["\n",["div",{"class":"wrap"},["\n",["div",{"class":"mk-cta paper-card","style":"background: #fbe9ec"},["\n",["img",{"class":"mk-cta__lumi","src":"/assets/da3ff3e72ff426e48ff34832170b160d.webp","alt":"","width":"150","height":"150","loading":"lazy"},[]],"\n",["div",{"class":"stack","style":"gap: 10px"},["\n",["p",{"class":"hand-h","style":"font-size: 32px"},["want to know when sign-ups open?"]],"\n",["p",{"class":"llc-body","style":"margin: 0"},["Join our little updates list at the bottom of the page, or tell us you'd like to volunteer."]],"\n",["div",{"class":"row","style":"gap: 10px; flex-wrap: wrap"},[["a",{"class":"llc-btn llc-btn--primary","href":"#newsletter"},["Join the updates list"]],["a",{"class":"llc-btn llc-btn--secondary","href":"/volunteer/"},["Volunteer with us"]]]],"\n"]],"\n"]],"\n"]],"\n"]],"\n\n",["sc-if",{"value":"{{boxOpen}}","hint-placeholder-val":"{{false}}"},["\n",["div",{"class":"gl-box ev2-box","onclick":"{{boxBackdrop}}","onkeydown":"{{boxKey}}"},["\n",["div",{"class":"ev2-panel","role":"dialog","aria-modal":"true","aria-labelledby":"ev2-dt","aria-describedby":"ev2-dd"},["\n",["img",{"class":"ev2-panel__tape m-deco","src":"/assets/d68e216bf038da4007a68d08a53fca5b.webp","alt":"","aria-hidden":"true"},[]],"\n",["button",{"type":"button","class":"gx-box__close ev2-panel__x","id":"ev2-close","aria-label":"Close event details","onclick":"{{close}}"},[["svg",{"viewBox":"0 0 24 24","width":"20","height":"20","aria-hidden":"true","fill":"none","stroke":"currentColor","stroke-width":"2.4","stroke-linecap":"round"},[["path",{"d":"M6 6l12 12M18 6L6 18"},[]]]],["span",{},["Close"]]]],"\n",["span",{"class":"{{d.badgeCls}}"},["{{d.badge}}"]],"\n",["h2",{"id":"ev2-dt","class":"llc-h3","style":"margin: 6px 0 0"},["{{d.title}}"]],"\n",["p",{"id":"ev2-dd","class":"llc-body"},["{{d.description}}"]],"\n",["dl",{"class":"ev2-facts"},["\n",["div",{},[["dt",{},["When"]],["dd",{},["{{d.whenText}}"]]]],"\n",["div",{},[["dt",{},["Venue"]],["dd",{},["{{d.venue}}"]]]],"\n",["div",{},[["dt",{},["Duration"]],["dd",{},["{{d.duration}}"]]]],"\n",["div",{},[["dt",{},["Who it's for"]],["dd",{},["{{d.audience}}"]]]],"\n",["div",{},[["dt",{},["Accessibility"]],["dd",{},["{{d.access}}"]]]],"\n"]],"\n",["sc-if",{"value":"{{d.hasReg}}","hint-placeholder-val":"{{false}}"},[["a",{"class":"llc-btn llc-btn--primary","href":"{{d.regUrl}}","target":"_blank","rel":"noopener noreferrer"},["Register",["span",{"class":"sr-only"},[" (opens in a new tab)"]]," ",["span",{"aria-hidden":"true"},["↗"]]]]]],"\n",["sc-if",{"value":"{{d.noReg}}","hint-placeholder-val":"{{true}}"},[["p",{"class":"ev2-noreg"},["{{d.regNote}}"]]]],"\n",["div",{"class":"row","style":"gap: 10px; flex-wrap: wrap"},["\n",["sc-if",{"value":"{{d.hasPage}}","hint-placeholder-val":"{{true}}"},[["a",{"class":"llc-btn llc-btn--secondary llc-btn--small","href":"{{d.page}}"},["Read the full plan"]]]],"\n",["button",{"type":"button","class":"llc-btn llc-btn--secondary llc-btn--small","onclick":"{{close}}"},["Close"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n",["div",{"style":"margin-top: auto"},[["dc-import",{"name":"Footer","hint-size":"100%,480px"},[]]]],"\n"]],"\n"]</script>
+<script type="application/x-tllc-template" data-dc="Nav">["\n\n",["header",{"class":"llc-root","style":"position: relative; z-index: 30; width: 100%; box-sizing: border-box; padding: 12px 24px; background: var(--warm-beige); font-family: var(--font-sans); color: var(--ink)"},["\n",["div",{"style":"max-width: 1248px; margin: 0 auto"},["\n",["nav",{"class":"llc-nav","aria-label":"Main"},["\n",["a",{"href":"/","style":"display: block; flex: none; border-radius: 8px","aria-label":"The Little Letters Club, home"},["\n",["img",{"class":"llc-nav__logo","src":"/assets/4827cd5e7ac01a186531a4bde3041dc2.webp","alt":"The Little Letters Club, Singapore","style":"width: auto; height: 72px"},[]],"\n"]],"\n",["ul",{"class":"llc-nav__links"},["\n",["sc-for",{"list":"{{groups}}","as":"g","hint-placeholder-count":"4"},["\n",["li",{"class":"dd"},["\n",["sc-if",{"value":"{{g.isLink}}","hint-placeholder-val":"{{false}}"},[["a",{"class":"llc-nav__link","href":"{{g.href}}","aria-current":"{{g.cur}}"},[["span",{"class":"env-nav","aria-hidden":"true"},[]],"{{g.label}}"]]]],"\n",["sc-if",{"value":"{{g.isMenu}}","hint-placeholder-val":"{{true}}"},["\n",["button",{"type":"button","class":"llc-nav__link dd__btn","aria-expanded":"{{g.expanded}}","aria-haspopup":"true","aria-current":"{{g.cur}}","onclick":"{{g.toggle}}"},[["span",{"class":"env-nav","aria-hidden":"true"},[]],"{{g.label}} ",["svg",{"width":"12","height":"12","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2.4","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"m6 9 6 6 6-6"},[]]]]]],"\n",["sc-if",{"value":"{{g.show}}","hint-placeholder-val":"{{false}}"},["\n",["ul",{"class":"dd__menu"},["\n",["sc-for",{"list":"{{g.items}}","as":"i","hint-placeholder-count":"3"},["\n",["li",{"class":"{{i.liCls}}"},["\n",["sc-if",{"value":"{{i.live}}","hint-placeholder-val":"{{true}}"},[["a",{"class":"dd__item","href":"{{i.href}}","aria-current":"{{i.cur}}"},[["b",{},["{{i.label}}"]],["span",{},["{{i.hint}}"]]]]]],"\n",["sc-if",{"value":"{{i.soon}}","hint-placeholder-val":"{{false}}"},[["span",{"class":"dd__item dd__item--soon","aria-disabled":"true"},[["b",{},["{{i.label}} ",["em",{"class":"soon-pill"},["Coming soon"]]]],["span",{},["{{i.hint}}"]]]]]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]],"\n",["div",{"class":"llc-nav__actions"},["\n",["a",{"class":"llc-btn llc-btn--primary llc-btn--small nav-cta","href":"/getinvolved/"},["Get Involved ",["span",{"aria-hidden":"true"},["→"]]]],"\n",["button",{"type":"button","class":"llc-iconbtn llc-nav__menu","aria-label":"{{menuLabel}}","aria-expanded":"{{expanded}}","aria-controls":"mobile-menu","onclick":"{{toggle}}"},["\n",["svg",{"width":"20","height":"20","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M4 7h16"},[]],["path",{"d":"M4 12h16"},[]],["path",{"d":"M4 17h16"},[]]]],"\n"]],"\n"]],"\n"]],"\n",["sc-if",{"value":"{{open}}","hint-placeholder-val":"{{false}}"},["\n",["div",{"id":"mobile-menu","class":"drawer"},["\n",["sc-for",{"list":"{{groups}}","as":"g","hint-placeholder-count":"4"},["\n",["sc-if",{"value":"{{g.isLink}}","hint-placeholder-val":"{{false}}"},[["a",{"class":"drawer__link","href":"{{g.href}}","aria-current":"{{g.cur}}"},["{{g.label}}"]]]],"\n",["sc-if",{"value":"{{g.isMenu}}","hint-placeholder-val":"{{true}}"},["\n",["div",{"class":"drawer__group"},["{{g.label}}"]],"\n",["sc-for",{"list":"{{g.items}}","as":"i","hint-placeholder-count":"3"},["\n",["sc-if",{"value":"{{i.live}}","hint-placeholder-val":"{{true}}"},[["a",{"class":"drawer__link drawer__link--sub","href":"{{i.href}}","aria-current":"{{i.cur}}"},["{{i.label}}"]]]],"\n",["sc-if",{"value":"{{i.soon}}","hint-placeholder-val":"{{false}}"},[["span",{"class":"drawer__link drawer__link--sub drawer__link--soon","aria-disabled":"true"},["{{i.label}} ",["em",{"class":"soon-pill"},["Coming soon"]]]]]],"\n"]],"\n"]],"\n"]],"\n",["a",{"class":"llc-btn llc-btn--primary","href":"/getinvolved/","style":"margin-top: 8px"},["Get Involved ",["span",{"aria-hidden":"true"},["→"]]]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]</script>
+<script type="application/x-tllc-template" data-dc="Footer">["\n\n",["div",{"class":"llc-root ftm-root","style":"width: 100%; box-sizing: border-box; padding: 48px 0 0; background: var(--warm-beige); font-family: var(--font-sans); color: var(--ink)"},["\n",["div",{"class":"wrap","style":"display: flex; flex-direction: column; gap: 24px"},["\n",["dc-import",{"name":"Postcard","source":"footer","uid":"ft","anchor":"newsletter","hint-size":"100%,420px"},[]],"\n",["footer",{"class":"llc-footer","style":"flex-wrap: wrap"},["\n",["img",{"class":"llc-footer__logo","src":"/assets/a76cbe2cd4d403a460252ecc50649c88.webp","alt":"The Little Letters Club, Singapore","style":"width: auto; height: 140px"},[]],"\n",["nav",{"aria-label":"Footer","class":"ft-cols"},["\n",["div",{"class":"ft-col"},[["h2",{"class":"ft-h"},["Explore"]],["ul",{"class":"llc-footer__links ft-list"},["\n",["li",{},[["a",{"href":"/"},["Home"]]]],"\n",["li",{},[["a",{"href":"/about/"},["About Us"]]]],"\n",["li",{},[["a",{"href":"/team/"},["Meet the Team"]]]],"\n",["li",{},[["a",{"href":"/programmes/"},["Programmes"]]]],"\n",["li",{},[["a",{"href":"/events/"},["Events"]]]],"\n",["li",{},[["a",{"href":"/gallery/"},["Gallery"]]]],"\n",["li",{},[["a",{"href":"/creators/"},["Little Creators"]]]],"\n",["li",{},[["a",{"href":"/chapters/"},["Chapters"]]]],"\n",["li",{},[["a",{"href":"/journal/"},["Journal"]]]],"\n",["li",{},[["a",{"href":"/letterbox/"},["The Little Letterbox"]]]],"\n"]]]],"\n",["div",{"class":"ft-col"},[["h2",{"class":"ft-h"},["Get Involved"]],["ul",{"class":"llc-footer__links ft-list"},["\n",["li",{},[["a",{"href":"/volunteer/"},["Volunteer With Us"]]]],"\n",["li",{},[["a",{"href":"/exco/"},["Work With Us"]]]],"\n",["li",{},[["a",{"href":"/community/"},["Partner With Us"]]]],"\n",["li",{},[["a",{"href":"/supportus/"},["Support Us"]]]],"\n",["li",{},[["a",{"href":"/getinvolved/"},["All Ways to Help"]]]],"\n"]]]],"\n",["div",{"class":"ft-col"},[["h2",{"class":"ft-h"},["Good to Know"]],["ul",{"class":"llc-footer__links ft-list"},["\n",["li",{},[["a",{"href":"/contact/"},["Contact"]]]],"\n",["li",{},[["a",{"href":"/support/"},["FAQ"]]]],"\n",["li",{},[["a",{"href":"/support/#safeguarding"},["Safeguarding"]]]],"\n",["li",{},[["a",{"href":"/support/#privacy"},["Privacy Notice"]]]],"\n",["li",{},[["a",{"href":"/support/#terms"},["Terms of Use"]]]],"\n",["li",{},[["a",{"href":"/support/#accessibility"},["Accessibility"]]]],"\n"]]]],"\n"]],"\n",["p",{"class":"llc-footer__sign"},["Made with care",["br",{},[]],"in Singapore ",["span",{"class":"llc-heart","aria-hidden":"true"},["♥"]]]],"\n"]],"\n",["div",{"class":"ft-legal"},["\n",["nav",{"class":"ft-legal__links","aria-label":"Site information"},["\n",["a",{"href":"/sitemap/"},["Sitemap"]],"\n",["a",{"href":"/support/#terms"},["Terms of Use"]],"\n",["a",{"href":"/support/#privacy"},["Privacy Notice"]],"\n",["a",{"href":"/support/#whistleblowing"},["Whistleblowing Policy"]],"\n"]],"\n",["div",{"class":"ft-legal__social"},["\n",["span",{"class":"ft-legal__lbl"},["follow us on"]],"\n",["a",{"class":"ft-ig","href":"https://www.instagram.com/thelittlelettersclubsg/","target":"_blank","rel":"noopener noreferrer","aria-label":"Instagram, @thelittlelettersclubsg (opens in a new tab)"},[["svg",{"viewBox":"0 0 24 24","width":"20","height":"20","aria-hidden":"true","fill":"none","stroke":"currentColor","stroke-width":"1.8"},[["rect",{"x":"3","y":"3","width":"18","height":"18","rx":"5"},[]],["circle",{"cx":"12","cy":"12","r":"4.2"},[]],["circle",{"cx":"17.3","cy":"6.7","r":"1.1","fill":"currentColor","stroke":"none"},[]]]]]],"\n",["a",{"class":"ft-ig","href":"mailto:hello@thelittlelettersclub.org","aria-label":"Email hello@thelittlelettersclub.org"},[["svg",{"viewBox":"0 0 24 24","width":"20","height":"20","aria-hidden":"true","fill":"none","stroke":"currentColor","stroke-width":"1.8"},[["rect",{"x":"3","y":"5","width":"18","height":"14","rx":"3"},[]],["path",{"d":"M4 7l8 6 8-6"},[]]]]]],"\n"]],"\n",["div",{"class":"ft-legal__sub"},["\n",["span",{"class":"ft-legal__lbl"},["be in the know"]],"\n",["a",{"class":"llc-btn llc-btn--primary llc-btn--small","href":"#newsletter"},["Subscribe"]],"\n"]],"\n"]],"\n",["p",{"class":"llc-caption ft-legal__note"},["The Little Letters Club is a youth-led initiative, not a registered charity. A little letter goes a long way. © 2026"]],"\n"]],"\n",["div",{"class":"ftm-wrap"},["\n",["div",{"class":"ftm","aria-hidden":"true"},["\n",["img",{"class":"ftm-cloud m-deco m-drift","data-loop":"","src":"/assets/c40a264ee25600b1c3c04ed72b51ce3c.webp","alt":"","style":"left: 8%; top: 4px; width: 150px; --dx: 8px; --dur: 16s"},[]],"\n",["img",{"class":"ftm-cloud m-deco m-drift","data-loop":"","src":"/assets/e953f074c350de1a1dd17c87931e7411.webp","alt":"","style":"left: 46%; top: 20px; width: 110px; --dx: 6px; --dur: 19s"},[]],"\n",["img",{"class":"ftm-cloud m-deco m-drift sb-hide-m","data-loop":"","src":"/assets/73fa7da3c2a77b5cb81567eff7979415.webp","alt":"","style":"right: 30%; top: 0; width: 70px; --dx: 5px; --dur: 13s"},[]],"\n",["div",{"class":"ftm-trail"},["\n",["img",{"class":"m-deco","src":"/assets/0604243bf6509b9ff595d2a2fa56f08f.webp","alt":"","style":"--r: -8deg"},[]],["img",{"class":"m-deco","src":"/assets/d006efe70044480f9348f1665001b47f.webp","alt":"","style":"--r: 5deg"},[]],["img",{"class":"m-deco sb-hide-m","src":"/assets/ae2ebc879bf7e5176ec00177d1b4c595.webp","alt":"","style":"--r: -4deg"},[]],["img",{"class":"m-deco sb-hide-m","src":"/assets/6582a3ebe1f8850daeb044fa69098a37.webp","alt":"","style":"--r: 7deg"},[]],["img",{"class":"m-deco sb-hide-m","src":"/assets/9b7e09f147e62b2932a95e6565f1e3f2.webp","alt":"","style":"--r: -6deg"},[]],"\n"]],"\n",["img",{"class":"ftm-meadow m-deco","src":"/assets/956d9edab4fd3ff2df7526f50697f1de.webp","alt":""},[]],"\n",["img",{"class":"ftm-flowers m-deco m-sway","data-loop":"","src":"/assets/9f336e71f2e212bb731a14dac04b8f42.webp","alt":"","style":"--amp: .5deg; --dur: 9s"},[]],"\n",["img",{"class":"ftm-flowers ftm-flowers--b m-deco m-sway sb-hide-m","data-loop":"","src":"/assets/9f336e71f2e212bb731a14dac04b8f42.webp","alt":"","style":"--amp: .4deg; --dur: 11s"},[]],"\n",["img",{"class":"ftm-butterfly m-deco m-bob","data-loop":"","src":"/assets/f9cb970cb6cdb0600934a145f4bd97d4.webp","alt":"","style":"--dy: -8px; --dur: 3.8s"},[]],"\n"]],"\n",["a",{"class":"ftm-post m-heart-host","href":"/contact/","aria-label":"Write to us: contact The Little Letters Club"},["\n",["img",{"class":"ftm-post__art","src":"/assets/94a53ac0692350b0fffa462b3674f841.webp","alt":"","width":"200","height":"220","loading":"lazy"},[]],"\n",["img",{"class":"m-heart","src":"/assets/adb12c117c0643043f16bd6155772308.webp","alt":"","style":"--hx: 70%; --hy: 6%"},[]],"\n",["span",{"class":"ftm-post__tip","aria-hidden":"true"},["write to us ♡"]],"\n"]],"\n"]],"\n"]],"\n"]</script>
+<script type="application/x-tllc-template" data-dc="Postcard">["\n\n",["div",{"class":"llc-root pc2-root","id":"{{anchorId}}"},["\n",["div",{"class":"{{cls}}"},["\n",["sc-if",{"value":"{{showCard}}","hint-placeholder-val":"{{true}}"},["\n",["form",{"class":"pc2-card","onsubmit":"{{submit}}","novalidate":"","aria-labelledby":"{{ids.title}}","aria-busy":"{{busy}}"},["\n",["div",{"class":"pc2-msg"},["\n",["img",{"class":"pc2-tape m-deco","src":"/assets/8affe4c2c92aa51eab88d2263e33a743.webp","alt":"","aria-hidden":"true"},[]],"\n",["h2",{"id":"{{ids.title}}","class":"pc2-title"},["a little note in your inbox?"]],"\n",["p",{"class":"pc2-text"},["Updates on upcoming collections, creative guides and ways to volunteer. No clutter, just the occasional little letter."]],"\n",["img",{"class":"pc2-flowers m-deco","src":"/assets/43004618039b96a97474dbb38924708b.webp","alt":"","aria-hidden":"true"},[]],"\n"]],"\n",["div",{"class":"pc2-addr"},["\n",["img",{"class":"pc2-stamp m-deco","src":"/assets/4007d39c841e5a598621852ea3e3c62a.webp","alt":"","aria-hidden":"true"},[]],"\n",["img",{"class":"pc2-postmark m-deco","src":"/assets/87e7fc39457d3944671babb5437a138f.webp","alt":"","aria-hidden":"true"},[]],"\n",["label",{"class":"pc2-label","for":"{{ids.email}}"},["Your email address"]],"\n",["input",{"id":"{{ids.email}}","class":"pc2-input","name":"email","type":"email","autocomplete":"email","inputmode":"email","spellcheck":"false","value":"{{email}}","oninput":"{{onEmail}}","aria-invalid":"{{emailInvalid}}","aria-describedby":"{{emailDesc}}","required":""},[]],"\n",["label",{"class":"pc2-check"},["\n",["input",{"id":"{{ids.consent}}","type":"checkbox","name":"consent","checked":"{{consent}}","onchange":"{{onConsent}}","aria-invalid":"{{consentInvalid}}","aria-describedby":"{{consentDesc}}","required":""},[]],"\n",["span",{},["Yes, please email me TLLC updates. I can unsubscribe at any time."]],"\n"]],"\n",["p",{"class":"pc2-privacy"},["We only use your email to send TLLC updates and never share it. ",["a",{"class":"txt","href":"/support/#privacy"},["Privacy Notice"]]," (pending review)"]],"\n",["sc-if",{"value":"{{hasErr}}","hint-placeholder-val":"{{false}}"},[["p",{"id":"{{ids.err}}","class":"pc2-err","role":"alert"},["{{err}}"]]]],"\n",["button",{"class":"llc-btn llc-btn--primary pc2-send","type":"submit","disabled":"{{busy}}"},["{{sendLabel}}"]],"\n"]],"\n"]],"\n"]],"\n",["sc-if",{"value":"{{done}}","hint-placeholder-val":"{{false}}"},["\n",["div",{"class":"pc2-done","role":"status","aria-live":"polite"},["\n",["div",{"class":"pc2-fly m-deco","aria-hidden":"true"},["\n",["img",{"class":"pc2-fly__env","src":"/assets/cef35b0d252262db9aae2ccde54fe9ba.webp","alt":""},[]],"\n",["img",{"class":"pc2-fly__seal","src":"/assets/4e7ce137a5961bdab27a027e4e188ac0.webp","alt":""},[]],"\n",["img",{"class":"pc2-fly__lumi","src":"/assets/cb8d273dad83f8f56ef9f9dab555250a.webp","alt":""},[]],"\n"]],"\n",["p",{"id":"{{ids.done}}","class":"pc2-done__t","tabindex":"-1"},["you're on the list ♡"]],"\n",["p",{"class":"pc2-done__x"},["Thank you! Your little letter is on its way to our updates list. You can unsubscribe at any time from any email we send."]],"\n"]],"\n"]],"\n"]],"\n"]],"\n"]</script>
+<script>
+TLLC.define("Postcard", function (DCLogic) {
+
+// Postcard newsletter sign-up. Home and footer share this component and the same endpoint.
+// The success animation and message appear ONLY after the server confirms the subscriber was stored
+// (HTTP 2xx with { ok: true, stored: true }). Anything else shows an inline error and keeps the email.
+// No personal details are shown in the animation, logged, or sent to analytics.
+const SUBSCRIBE_ENDPOINT = '/api/subscribe';
+const CONSENT_TEXT = 'Yes, please email me TLLC updates. I can unsubscribe at any time.';
+const CONSENT_VERSION = '2026-12-v1';
+// Sign-ups are only sent from the live site (or a local preview of it).
+const LIVE_HOSTS = ['thelittlelettersclub.org', 'www.thelittlelettersclub.org', 'localhost', '127.0.0.1'];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { email: '', consent: false, status: 'idle', err: '', field: '' }; }
+  ids() { const u = (this.props && this.props.uid) || 'ft'; return { title: u + '-pc-title', email: u + '-pc-email', consent: u + '-pc-consent', err: u + '-pc-err', done: u + '-pc-done' }; }
+  focus(id) { try { const el = document.getElementById(id); el && el.focus(); } catch (e) {} }
+  fail(err, field) { this.setState({ status: 'error', err, field }, () => this.focus(field === 'consent' ? this.ids().consent : this.ids().email)); }
+  async send() {
+    const host = (window.location && window.location.hostname) || '';
+    if (LIVE_HOSTS.indexOf(host) < 0 && !/\.vercel\.app$/.test(host)) {
+      return this.fail('This preview can’t send sign-ups. Please sign up on thelittlelettersclub.org.', 'email');
+    }
+    this.setState({ status: 'sending', err: '', field: '' });
+    let res, data = null;
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+    try {
+      res = await fetch(SUBSCRIBE_ENDPOINT, {
+        method: 'POST', credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined,
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email: this.state.email.trim(), consent: true, consentText: CONSENT_TEXT, consentVersion: CONSENT_VERSION, source: (this.props && this.props.source) || 'footer', website: '' })
+      });
+      try { data = await res.json(); } catch (e) { data = null; }
+    } catch (e) {
+      if (t) clearTimeout(t);
+      return this.fail('We couldn’t reach our server. Please check your connection and try again.', 'email');
+    }
+    if (t) clearTimeout(t);
+    if (res.ok && data && data.ok === true && data.stored === true) {
+      this.setState({ status: 'done', err: '', field: '' }, () => setTimeout(() => this.focus(this.ids().done), 60));
+      return;
+    }
+    const code = data && data.code;
+    if (res.status === 400 || code === 'invalid_email') return this.fail('Please check your email address and try again.', 'email');
+    if (code === 'consent_required') return this.fail('Please tick the box to say you’d like our updates.', 'consent');
+    if (res.status === 429) return this.fail('That was a lot of tries in a row. Please wait a minute and try again.', 'email');
+    if (res.status === 503 || code === 'not_configured') return this.fail('Sign-ups aren’t open just yet. Please try again soon.', 'email');
+    return this.fail('Something went wrong on our side, so you haven’t been added yet. Please try again.', 'email');
+  }
+  renderVals() {
+    const ids = this.ids(); const st = this.state;
+    const emailBad = st.status === 'error' && st.field === 'email';
+    const consentBad = st.status === 'error' && st.field === 'consent';
+    const done = st.status === 'done';
+    return {
+      ids, email: st.email, consent: st.consent, err: st.err, hasErr: st.status === 'error' && !!st.err,
+      anchorId: (this.props && this.props.anchor) || null,
+      busy: st.status === 'sending', sendLabel: st.status === 'sending' ? 'Posting…' : 'Post it to us ♡',
+      emailInvalid: emailBad ? 'true' : 'false', consentInvalid: consentBad ? 'true' : 'false',
+      emailDesc: emailBad ? ids.err : null, consentDesc: consentBad ? ids.err : null,
+      showCard: !done, done,
+      cls: 'pc2' + (done ? ' pc2--done' : '') + (st.status === 'sending' ? ' pc2--sending' : ''),
+      onEmail: (e) => this.setState({ email: e.target.value, status: st.status === 'error' && st.field === 'email' ? 'idle' : st.status }),
+      onConsent: (e) => this.setState({ consent: !!e.target.checked, status: st.status === 'error' && st.field === 'consent' ? 'idle' : st.status }),
+      submit: (e) => {
+        e.preventDefault();
+        if (st.status === 'sending') return;
+        if (!EMAIL_RE.test(st.email.trim())) return this.fail('Please enter a valid email address, like name@example.com.', 'email');
+        if (!st.consent) return this.fail('Please tick the box to say you’d like our updates.', 'consent');
+        this.send();
+      }
+    };
+  }
+}
+
+return Component;
+});
+TLLC.define("Footer", function (DCLogic) {
+
+// Site footer: postcard newsletter, navigation, legal links and the meadow scene.
+// All links are ordinary HTML; the meadow is decorative (aria-hidden) except the postbox, which links to Contact.
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+
+return Component;
+});
+TLLC.define("Nav", function (DCLogic) {
+
+// ---- TLLC envelope cursor (desktop fine pointers only; off for touch and reduced motion) ----
+const TLLC_CURSOR_SVG = { d: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\"><defs><filter id=\"shadow\" x=\"-30%\" y=\"-40%\" width=\"160%\" height=\"180%\"><feDropShadow dx=\"1\" dy=\"3\" stdDeviation=\"3\" flood-color=\"#8B6F61\" flood-opacity=\".25\"/></filter></defs><g filter=\"url(#shadow)\"><rect x=\"21\" y=\"44\" width=\"87\" height=\"60\" rx=\"10\" fill=\"#FFF9F0\" stroke=\"#8B6F61\" stroke-width=\"3\"/><path d=\"M24 50 L64 79 L105 50\" fill=\"none\" stroke=\"#8B6F61\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M24 101 L51 71 M105 101 L77 71\" fill=\"none\" stroke=\"#E8B8BE\" stroke-width=\"2.5\"/><path d=\"M64 91 C46 81 51 69 59 73 C62 74 64 77 64 77 C72 67 83 79 64 91Z\" fill=\"#E8B8BE\" stroke=\"#B66F7B\" stroke-width=\"2\"/></g></svg>", h: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\"><defs><filter id=\"shadow\" x=\"-30%\" y=\"-40%\" width=\"160%\" height=\"180%\"><feDropShadow dx=\"1\" dy=\"3\" stdDeviation=\"3\" flood-color=\"#8B6F61\" flood-opacity=\".25\"/></filter></defs><g filter=\"url(#shadow)\"><path d=\"M21 51 L64 17 L108 51 L108 103 Q108 108 102 108 L27 108 Q21 108 21 102Z\" fill=\"#F2DFA6\" stroke=\"#8B6F61\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"33\" y=\"34\" width=\"63\" height=\"62\" rx=\"3\" fill=\"#FFF9F0\" stroke=\"#D4B9A4\" stroke-width=\"2\"/><path d=\"M44 56 H84 M44 66 H81\" stroke=\"#D4B9A4\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M21 54 L64 83 L108 54 L108 102 Q108 108 102 108 L27 108 Q21 108 21 102Z\" fill=\"#FFF9F0\" stroke=\"#8B6F61\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M21 104 L51 75 M108 104 L77 75\" stroke=\"#E8B8BE\" stroke-width=\"2.5\"/></g><path d=\"M64 42 C49 30 39 43 45 54 C49 62 64 71 64 71 C64 71 81 60 85 51 C91 37 75 30 64 42Z\" fill=\"#E8B8BE\" stroke=\"#B66F7B\" stroke-width=\"2.5\"/><path d=\"M102 17 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z\" fill=\"#F2DFA6\" stroke=\"#8B6F61\" stroke-width=\"1.4\"/><circle cx=\"16\" cy=\"33\" r=\"3\" fill=\"#A9BE9A\"/></svg>", c: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\"><defs><filter id=\"shadow\" x=\"-30%\" y=\"-40%\" width=\"160%\" height=\"180%\"><feDropShadow dx=\"1\" dy=\"3\" stdDeviation=\"3\" flood-color=\"#8B6F61\" flood-opacity=\".25\"/></filter></defs><g filter=\"url(#shadow)\"><path d=\"M21 51 L64 17 L108 51 L108 103 Q108 108 102 108 L27 108 Q21 108 21 102Z\" fill=\"#F2DFA6\" stroke=\"#8B6F61\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"33\" y=\"34\" width=\"63\" height=\"62\" rx=\"3\" fill=\"#FFF9F0\" stroke=\"#D4B9A4\" stroke-width=\"2\"/><path d=\"M44 56 H84 M44 66 H81\" stroke=\"#D4B9A4\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M21 54 L64 83 L108 54 L108 102 Q108 108 102 108 L27 108 Q21 108 21 102Z\" fill=\"#FFF9F0\" stroke=\"#8B6F61\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M21 104 L51 75 M108 104 L77 75\" stroke=\"#E8B8BE\" stroke-width=\"2.5\"/></g><path d=\"M64 42 C49 30 39 43 45 54 C49 62 64 71 64 71 C64 71 81 60 85 51 C91 37 75 30 64 42Z\" fill=\"#E8B8BE\" stroke=\"#B66F7B\" stroke-width=\"2.5\"/><path d=\"M102 17 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z\" fill=\"#F2DFA6\" stroke=\"#8B6F61\" stroke-width=\"1.4\"/><circle cx=\"16\" cy=\"33\" r=\"3\" fill=\"#A9BE9A\"/><g fill=\"none\" stroke=\"#E8B8BE\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M64 5V14M115 53h9M7 69h10M112 98l9 6M18 21l-8 -7\"/></g></svg>" };
+function tllcCursorMount() {
+  if (typeof window === 'undefined' || !window.matchMedia) return null;
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  if (window.__tllcCursor) { window.__tllcCursor.n++; return window.__tllcCursor; }
+  const HOVER = 'a,button,[role="button"],summary,label,.sb-pol,.sb-lift,.pc--link,.pc-filter';
+  const TEXT = 'input,textarea,select,[contenteditable="true"]';
+  const root = document.createElement('div'); root.id = 'tllc-cursor'; root.setAttribute('aria-hidden', 'true'); root.dataset.s = 'd';
+  // all three states are decoded up front and only shown/hidden, so a click never flashes blank
+  ['d', 'h', 'c'].forEach((k) => { const i = document.createElement('img'); i.alt = ''; i.className = 'tc-' + k; i.decoding = 'sync'; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TLLC_CURSOR_SVG[k]); root.appendChild(i); });
+  document.body.appendChild(root); document.body.classList.add('tllc-cursor-enabled');
+  let clicking = false, hover = false, timer = 0, lastX = -100, lastY = -100;
+  const show = (s) => { if (root.dataset.s !== s) root.dataset.s = s; };
+  const place = () => { root.style.translate = (lastX - 7) + 'px ' + (lastY - 8) + 'px'; };
+  const isEl = (t) => t && t.nodeType === 1 && t.closest;
+  const move = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    lastX = e.clientX; lastY = e.clientY; place();
+    const t = isEl(e.target) ? e.target : null;
+    const inText = !!(t && t.closest(TEXT));
+    if (root.style.display !== (inText ? 'none' : 'block')) root.style.display = inText ? 'none' : 'block';
+    hover = !!(t && t.closest(HOVER));
+    root.classList.toggle('is-hover', hover);
+    if (!clicking) show(hover ? 'h' : 'd');
+  };
+  const down = (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (isEl(e.target) && e.target.closest(TEXT)) return;
+    lastX = e.clientX; lastY = e.clientY; place();
+    clicking = true; show('c');
+    root.classList.remove('is-click'); void root.offsetWidth; root.classList.add('is-click');
+    clearTimeout(timer);
+    timer = setTimeout(() => { clicking = false; root.classList.remove('is-click'); show(hover ? 'h' : 'd'); }, 260);
+  };
+  const leave = () => { root.style.display = 'none'; };
+  const enter = () => { root.style.display = 'block'; };
+  window.addEventListener('pointermove', move, { passive: true });
+  window.addEventListener('pointerdown', down, { passive: true, capture: true });
+  document.documentElement.addEventListener('mouseleave', leave);
+  document.documentElement.addEventListener('mouseenter', enter);
+  window.__tllcCursor = { n: 1, off() {
+    clearTimeout(timer);
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', down, { capture: true });
+    document.documentElement.removeEventListener('mouseleave', leave); document.documentElement.removeEventListener('mouseenter', enter);
+    root.remove(); document.body.classList.remove('tllc-cursor-enabled'); window.__tllcCursor = null;
+  } };
+  return window.__tllcCursor;
+}
+function tllcCursorUnmount() { const c = typeof window !== 'undefined' && window.__tllcCursor; if (c && --c.n <= 0) c.off(); }
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: false, group: null }; this.onDoc = this.onDoc.bind(this); this.onKey = this.onKey.bind(this); }
+  componentDidMount() { document.addEventListener('click', this.onDoc); document.addEventListener('keydown', this.onKey); tllcCursorMount(); }
+  componentWillUnmount() { document.removeEventListener('click', this.onDoc); document.removeEventListener('keydown', this.onKey); tllcCursorUnmount(); }
+  onDoc(e) { if (this.state.group && !(e.target.closest && e.target.closest('.dd'))) this.setState({ group: null }); }
+  onKey(e) { if (e.key === 'Escape' && this.state.group) this.setState({ group: null }); }
+  renderVals() {
+    const current = this.props.current ?? 'home';
+    // Sitemap: items with `soon: true` aren't built yet, so they show as "Coming soon" instead of linking anywhere.
+    const tree = [
+      { id: 'home', label: 'Home', href: '/' },
+      { id: 'about', label: 'About', items: [
+        { id: 'about', label: 'Our Story', hint: 'Why TLLC exists', href: '/about/#story-title' },
+        { id: 'about-values', label: 'Mission & Values', hint: 'What we believe and how we work', href: '/about/#values-title' },
+        { id: 'about-team', label: 'Meet the Team', hint: 'EXCO, volunteers and friends', href: '/team/' },
+        { id: 'about-creators', label: 'Little Creators', hint: 'The makers\u2019 journal: projects and stories', href: '/creators/' }
+      ] },
+      { id: 'work', label: 'Our Work', items: [
+        { id: 'programmes', label: 'Dear, You', hint: 'Creative correspondence', href: '/programmes/#dear-you' },
+        { id: 'prog-2', label: 'Little Things Studio', hint: 'Small things, thoughtfully made', href: '/programmes/#little-things-studio' },
+        { id: 'prog-3', label: 'Seasons of Kindness', hint: 'Festive and seasonal campaigns', href: '/programmes/#seasons-of-kindness' },
+        { id: 'prog-4', label: 'Across Generations', hint: 'Supervised shared activities', href: '/programmes/#across-generations' },
+        { id: 'events', label: 'Events Calendar', hint: 'Upcoming, tentative and past sessions', href: '/events/' },
+        { id: 'event', label: 'Letters & Little Blooms', hint: 'Across Generations · our first event', href: '/event/' },
+        { id: 'prog-5', label: 'The Kindness Workshop', hint: 'Learn something lovely', href: '/programmes/#kindness-workshop' }
+      ] },
+      { id: 'involved', label: 'Get Involved', items: [
+        { id: 'volunteer', label: 'Volunteer With Us', hint: 'In person or from home', href: '/volunteer/' },
+        { id: 'exco', label: 'Work With Us', hint: 'Apply for the 2026 Founding EXCO', href: '/exco/' },
+        { id: 'community', label: 'Partner With Us', hint: 'Charities, schools and collaborators', href: '/community/#partner-form' },
+        { id: 'supportus', label: 'Support Us', hint: 'The Little Giving Circle', href: '/supportus/' },
+        { id: 'getinvolved', label: 'All ways to help', hint: 'Volunteer, join the team, partner, attend', href: '/getinvolved/', all: true }
+      ] },
+      { id: 'chapters', label: 'Chapters', items: [
+        { id: 'chapters', label: 'Our Chapters', hint: 'One little world, many communities', href: '/chapters/' },
+        { id: 'chapters-sg', label: '🇸🇬 Singapore', hint: 'Home Chapter', href: '/about/' },
+        { id: 'india', label: '🇮🇳 India', hint: 'Forming', href: '/india/' },
+        { id: 'chapters-start', label: '＋ Start a Chapter', hint: 'Tell us where the next letter should travel', href: '/contact/' }
+      ] },
+      { id: 'lbx', label: 'Letterbox', items: [
+        { id: 'letterbox', label: 'Create a Letter', hint: 'Write and decorate an e-letter', href: '/letterbox/#studio' },
+        { id: 'myletters', label: 'My Letters', hint: 'Your saved and sent letters', soon: true },
+        { id: 'lbarchive', label: 'Community Archive', hint: 'Letters shared with permission', soon: true },
+        { id: 'lbhow', label: 'How It Works', hint: 'From draft to delivery', soon: true }
+      ] },
+      { id: 'more', label: 'Explore', items: [
+        { id: 'journal', label: 'Journal', hint: 'Stories, ideas and prompts', href: '/journal/' },
+        { id: 'impact', label: 'Our Impact', hint: 'Verified figures only', href: '/remote/#impact' },
+        { id: 'gallery', label: 'Little Moments', hint: 'Our Polaroid gallery', href: '/gallery/' },
+        { id: 'scrapbook', label: 'Our Little Scrapbook', hint: 'Moments from our little corner', soon: true }
+      ] },
+      { id: 'contact', label: 'Contact', href: '/contact/' }
+    ];
+    const groups = tree.map((g) => {
+      if (!g.items) return { label: g.label, href: g.href, isLink: true, isMenu: false, cur: g.id === current ? 'page' : undefined };
+      const inGroup = g.items.some((i) => i.id === current);
+      const isOpen = this.state.group === g.id;
+      return {
+        label: g.label, isLink: false, isMenu: true, cur: inGroup ? 'true' : undefined, show: isOpen, expanded: isOpen ? 'true' : 'false',
+        toggle: () => this.setState({ group: isOpen ? null : g.id }),
+        items: g.items.map((i) => ({ ...i, live: !i.soon, soon: !!i.soon, liCls: i.all ? 'dd__all' : '', cur: i.id === current ? 'page' : undefined }))
+      };
+    });
+    const open = this.state.open;
+    return {
+      groups,
+      open,
+      expanded: open ? 'true' : 'false',
+      menuLabel: open ? 'Close menu' : 'Open menu',
+      toggle: () => this.setState({ open: !this.state.open })
+    };
+  }
+}
+
+return Component;
+});
+TLLC.define("Events", function (DCLogic) {
+
+// ---- Scrapbook calendar data ----
+// status: 'upcoming' (date AND venue confirmed), 'tentative' (being planned; anything may change), 'completed'.
+// Only list real events. Never mark something upcoming until it is confirmed with the partner.
+// regUrl: an external registration link, only when registration is actually open. Leave '' otherwise.
+// date: 'YYYY-MM-DD' when confirmed; dateText: free text for tentative periods.
+const EVENTS = [
+  { id: 'letters-little-blooms', status: 'tentative', title: 'Letters & Little Blooms',
+    date: '', dateText: 'Proposed for late November to December 2026, not confirmed',
+    summary: 'A proposed intergenerational workshop: handwritten letters, miniature crafts and shared conversations with seniors.',
+    description: 'A proposed intergenerational creative workshop bringing young volunteers and seniors together through handwritten letters, miniature crafts and shared conversations. Nothing here is confirmed yet: the venue, date and activities will be settled with a community partner.',
+    venue: 'A community partner’s approved space (to be confirmed)', duration: 'About 3 hours (proposed)',
+    audience: 'Young volunteers and senior participants (proposed: 10–12 volunteers, 10–15 seniors)',
+    access: 'To be confirmed with the community partner, including language, step-free access, seating and supervision, before any sign-ups open.',
+    regUrl: '', page: '/event/' }
+];
+// Approved photographs from completed activities (consent and publication approval recorded). Empty until then.
+const PHOTOS = [];
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const STATUS = {
+  upcoming: { badge: 'Upcoming', cls: 'ev2-badge ev2-badge--upcoming' },
+  tentative: { badge: 'Tentative · not confirmed', cls: 'ev2-badge ev2-badge--tentative' },
+  completed: { badge: 'Completed', cls: 'ev2-badge ev2-badge--completed' }
+};
+const STAMPS = ['/assets/0604243bf6509b9ff595d2a2fa56f08f.webp', '/assets/6582a3ebe1f8850daeb044fa69098a37.webp', '/assets/7e8769058bccf085d5951fc8fbf80bba.webp', '/assets/57fd10e527fb337eb6f27148bc1e2de9.webp'];
+const TAPES = ['/assets/8affe4c2c92aa51eab88d2263e33a743.webp', '/assets/d68e216bf038da4007a68d08a53fca5b.webp', '/assets/7f8226c7dfdc9508ab31073baf65572d.webp'];
+const GROUPS = [
+  { id: 'upcoming', title: 'coming up', sub: 'Confirmed date and venue.', emptyTitle: 'nothing confirmed just yet', emptyText: 'When a date and venue are confirmed with a partner, the event will be pinned here with how to register.', emptyArt: '/assets/f3c50806d7f8b70cb5593b4f21db95d8.webp' },
+  { id: 'tentative', title: 'pencilled in', sub: 'Being planned with partners. Details may change or not go ahead.', emptyTitle: 'no plans pencilled in', emptyText: 'New ideas will appear here while we plan them with partners.', emptyArt: '/assets/984f22d0486100b2f8a2783e635b8099.webp' },
+  { id: 'completed', title: 'little memories', sub: 'Activities that have already happened.', emptyTitle: 'our first chapter is still being written', emptyText: 'Once our first activities have taken place, they’ll be kept here.', emptyArt: '/assets/654ee6a501965a87ff06ae83132fb3c5.webp' }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: '' }; this.lastFocus = null; this.onKey = this.onKey.bind(this); }
+  view(e, i) {
+    const st = STATUS[e.status] || STATUS.tentative;
+    let month = 'DATE', day = 'TBC', year = '';
+    if (e.date) { const dt = new Date(e.date + 'T00:00:00'); month = MONTHS[dt.getMonth()]; day = String(dt.getDate()); year = String(dt.getFullYear()); }
+    const whenText = e.date ? new Date(e.date + 'T00:00:00').toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (e.time ? ', ' + e.time : '') : (e.dateText || 'Date to be confirmed');
+    return { ...e, i, tid: 'ev2-' + e.id, month, day, year, whenText, badge: st.badge, badgeCls: st.cls,
+      cls: 'ev2-card paper-card ev2-card--' + e.status, stamp: STAMPS[i % STAMPS.length], tape: TAPES[i % TAPES.length],
+      open: () => this.openEv(e.id) };
+  }
+  openEv(id) { try { this.lastFocus = document.activeElement; } catch (er) {} this.setState({ open: id }, () => { try { const b = document.getElementById('ev2-close'); b && b.focus(); } catch (er) {} }); }
+  close() { this.setState({ open: '' }, () => { try { this.lastFocus && this.lastFocus.focus && this.lastFocus.focus(); } catch (er) {} }); }
+  onKey(e) {
+    if (!this.state.open) return;
+    if (e.key === 'Escape') { e.preventDefault(); this.close(); return; }
+    if (e.key === 'Tab') {
+      const panel = document.querySelector('.ev2-panel'); if (!panel) return;
+      const f = panel.querySelectorAll('a[href], button'); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  renderVals() {
+    const sorted = EVENTS.slice().sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+    const groups = GROUPS.map((g) => {
+      let items = sorted.filter((e) => e.status === g.id);
+      if (g.id === 'completed') items = items.reverse();
+      const v = items.map((e, i) => this.view(e, i));
+      const art = { '/assets/f3c50806d7f8b70cb5593b4f21db95d8.webp': [480, 340], '/assets/984f22d0486100b2f8a2783e635b8099.webp': [440, 336], '/assets/654ee6a501965a87ff06ae83132fb3c5.webp': [600, 330] }[g.emptyArt] || [400, 300];
+      return { ...g, hid: 'ev2-g-' + g.id, items: v, has: v.length > 0, empty: v.length === 0, isCompleted: g.id === 'completed', ew: art[0], eh: art[1] };
+    });
+    const cur = EVENTS.find((e) => e.id === this.state.open);
+    const d = cur ? (() => { const v = this.view(cur, 0); return { ...v, hasReg: !!cur.regUrl && cur.status === 'upcoming', noReg: !(cur.regUrl && cur.status === 'upcoming'),
+      regNote: cur.status === 'completed' ? 'This event has already taken place.' : 'Registration isn’t open. We’ll share a sign-up link here once details are confirmed.',
+      hasPage: !!cur.page }; })() : {};
+    return {
+      groups, d, boxOpen: !!cur,
+      photos: PHOTOS.filter((p) => p.publication === 'published' && p.consent === 'approved').map((p, i) => ({ ...p, r: i % 2 ? 2 : -2 })),
+      photosNone: !PHOTOS.some((p) => p.publication === 'published' && p.consent === 'approved'),
+      close: () => this.close(), boxKey: this.onKey,
+      boxBackdrop: (e) => { if (e.target === e.currentTarget) this.close(); }
+    };
+  }
+}
+
+return Component;
+});
+TLLC.start("Events", document.getElementById('app'));
+</script>
+</body>
+</html>
