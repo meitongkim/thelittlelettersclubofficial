@@ -199,3 +199,22 @@
   .rf-banner { font-size: 13px; padding: 8px 16px; gap: 2px 10px; }
   .hx .sb-tagline { font-size: 20px; }
 }
+/* Mobile menu: never taller than the screen, so every link stays reachable under the sticky header */
+.drawer { max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* Kindness Journal articles */
+.rf-ja-art { position: relative; display: grid; place-items: center; min-height: 300px; border-radius: 28px; border: 1.5px solid var(--line); overflow: hidden; }
+.rf-ja-art > img:first-child { width: min(440px, 70%); height: auto; max-height: 300px; object-fit: contain; padding: 24px 0; }
+.rf-ja-body { display: flex; flex-direction: column; gap: 16px; }
+.rf-ja-body h2 { margin: 20px 0 0; }
+.rf-ja-body .llc-body { font-size: 18px; line-height: 1.7; margin: 0; }
+.rf-ja-note { margin: 6px 0; padding: 16px 20px; border-radius: var(--radius-md); background: var(--butter-yellow); border: 1.5px dashed var(--mocha-brown); font-size: 16px; line-height: 1.6; }
+.rf-ja-letter { margin: 8px 0; padding: 28px 32px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px; box-shadow: 4px 6px 0 var(--blush-pink); rotate: -.6deg; font-family: var(--font-hand); font-size: 24px; line-height: 1.45; }
+.rf-ja-letter p { margin: 0 0 10px; }
+.rf-ja-letter figcaption { font-family: var(--font-sans); rotate: .6deg; }
+.rf-ja-more { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rf-ja-more li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+@media (max-width: 600px) { .rf-ja-art { min-height: 220px; } .rf-ja-letter { padding: 20px; font-size: 21px; } .rf-ja-body .llc-body { font-size: 17px; } }
+.rf-jcard { display: flex; flex-direction: column; gap: 10px; color: inherit; }
+.rf-jcard__art { height: 150px; margin: -8px -8px 4px; border-radius: var(--radius-md); display: grid; place-items: center; overflow: hidden; }
+.rf-jcard__art img { max-height: 132px; max-width: 80%; width: auto; height: auto; object-fit: contain; }

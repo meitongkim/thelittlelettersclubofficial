@@ -24,6 +24,13 @@ _camps = json.loads(subprocess.check_output(['node', '-e',
 for _c in _camps:
     PAGES.append(dict(route='/campaigns/%s/' % _c['slug'], component='Campaign', detail=True,
                       title='%s · Campaigns · The Little Letters Club' % _c['title'], description=_c['excerpt']))
+if os.path.exists(os.path.join(PROJ, 'journal.js')):
+    _arts = json.loads(subprocess.check_output(['node', '-e',
+        "global.window={};require(process.argv[1]);console.log(JSON.stringify(window.TLLC_JOURNAL.ARTICLES.map(c=>({slug:c.slug,title:c.title,excerpt:c.excerpt}))))",
+        os.path.abspath(os.path.join(PROJ, 'journal.js'))]))
+    for _c in _arts:
+        PAGES.append(dict(route='/journal/%s/' % _c['slug'], component='JournalArticle', detail=True,
+                          title='%s · The Kindness Journal · The Little Letters Club' % _c['title'], description=_c['excerpt']))
 ROUTE = {p['component']: p['route'] for p in PAGES if not p.get('detail')}
 # Components that are not pages but have a canonical address anyway
 ROUTE.setdefault('Mobile-Home', '/')
@@ -264,7 +271,9 @@ def main():
     for f in ['motion.js', 'letterbox-model.js', 'loading-screen.js']:
         if os.path.exists(os.path.join(PROJ, f)):
             open(os.path.join(OUT, 'js', f), 'w').write(fix_blob(open(os.path.join(PROJ, f)).read()))
-    open(os.path.join(OUT, 'js', 'campaigns.js'), 'w').write(fix(open(os.path.join(PROJ, 'campaigns.js')).read()))
+    for f in ['campaigns.js', 'journal.js']:
+        if os.path.exists(os.path.join(PROJ, f)):
+            open(os.path.join(OUT, 'js', f), 'w').write(fix(open(os.path.join(PROJ, f)).read()))
     reg = open(os.path.join(PROJ, 'letterbox-registry.js')).read()
     reg = reg.replace("return '/_blob/' + id; };", "return '/assets/' + id + ((window.TLLC_ASSET_EXT || {})[id] || '.png'); };")
     ids = set(re.findall(r'[0-9a-f]{32}', reg))

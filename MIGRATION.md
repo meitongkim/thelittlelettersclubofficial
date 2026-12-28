@@ -17,6 +17,7 @@ Source of truth: the TLLC Claude Design canvas. This folder is the static export
 | `/programmes/little-things-studio/` | Little Things Studio | **New.** Planning; tracks, process, example campaign |
 | `/submit/` | Submit Work | **New.** Honest "not open yet"; explains the future private flow |
 | `/my-contributions/` | My Contributions | **New.** Phase 2 placeholder (no data) |
+| `/journal/` + six `/journal/<slug>/` pages | The Kindness Journal | Six editorial articles (no publication dates yet); original essay kept at `/article/`; *Postcards From Our Community* shown as "coming later" only |
 | `/impact/` | Our Impact | **New.** Verified figures only, with definitions |
 | `/standards/` | Standards | **New.** Privacy, safeguarding, rules, hours, copyright, accessibility, corrections, concerns |
 | `/collaborate/` | Collaborate (was Community) | Moved; partner enquiry is now a verified-email template |
@@ -46,6 +47,9 @@ Source of truth: the TLLC Claude Design canvas. This folder is the static export
 8. Across Generations, Across Borders + four flagship projects
 9. First activity (local, delivered, seven-member team) + verified impact strip (kept separate from remote)
 10. Values, Little Postbox, Journal, partner invitation, FAQ, note from the club, footer
+
+## Journal: `js/journal.js`
+The six articles from the December 2026 editorial collection (body, title, excerpt, category, reading time, byline only; editorial notes are not included). Set `published` (YYYY-MM-DD) on real release. CTA links use current routes (`/campaigns/` for the old `/opportunities/`, `/collaborate/` for `/community/`). Founder review before going live.
 
 ## Data model: `js/campaigns.js`
 Public fields only: id, slug, programme, studioTags[], title, excerpt, why, intendedAudience, intendedUse, partnerStatus, mode, status,
