@@ -285,28 +285,28 @@ TLLC.define("Events", function (DCLogic) {
 // regUrl: an external registration link, only when registration is actually open. Leave '' otherwise.
 // date: 'YYYY-MM-DD' when confirmed; dateText: free text for tentative periods.
 const EVENTS = [
-  { id: 'letters-little-blooms', status: 'tentative', title: 'Letters & Little Blooms',
-    date: '', dateText: 'Proposed for late November to December 2026, not confirmed',
-    summary: 'A proposed intergenerational workshop: handwritten letters, miniature crafts and shared conversations with seniors.',
-    description: 'A proposed intergenerational creative workshop bringing young volunteers and seniors together through handwritten letters, miniature crafts and shared conversations. Nothing here is confirmed yet: the venue, date and activities will be settled with a community partner.',
-    venue: 'A community partner’s approved space (to be confirmed)', duration: 'About 3 hours (proposed)',
-    audience: 'Young volunteers and senior participants (proposed: 10–12 volunteers, 10–15 seniors)',
-    access: 'To be confirmed with the community partner, including language, step-free access, seating and supervision, before any sign-ups open.',
+  { id: 'letters-little-blooms', status: 'upcoming', title: 'Letters & Little Blooms',
+    date: '', dateText: 'Date to be announced',
+    summary: 'An intergenerational workshop: handwritten letters, miniature crafts and shared conversations with seniors.',
+    description: 'An intergenerational creative workshop bringing young volunteers and seniors together through handwritten letters, miniature crafts and shared conversations. The date and venue will be announced here, with how to sign up.',
+    venue: 'A community partner’s space (to be announced)', duration: 'About 3 hours',
+    audience: 'Young volunteers and senior participants (10–12 volunteers, 10–15 seniors)',
+    access: 'Announced with the date, including language, step-free access, seating and supervision, before sign-ups open.',
     regUrl: '', page: '/event/' }
 ];
 // Approved photographs from completed activities (consent and publication approval recorded). Empty until then.
 const PHOTOS = [];
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const STATUS = {
-  upcoming: { badge: 'Upcoming', cls: 'ev2-badge ev2-badge--upcoming' },
+  upcoming: { badge: 'Confirmed', cls: 'ev2-badge ev2-badge--upcoming' },
   tentative: { badge: 'Tentative · not confirmed', cls: 'ev2-badge ev2-badge--tentative' },
   completed: { badge: 'Completed', cls: 'ev2-badge ev2-badge--completed' }
 };
 const STAMPS = ['/assets/0604243bf6509b9ff595d2a2fa56f08f.webp', '/assets/6582a3ebe1f8850daeb044fa69098a37.webp', '/assets/7e8769058bccf085d5951fc8fbf80bba.webp', '/assets/57fd10e527fb337eb6f27148bc1e2de9.webp'];
 const TAPES = ['/assets/8affe4c2c92aa51eab88d2263e33a743.webp', '/assets/d68e216bf038da4007a68d08a53fca5b.webp', '/assets/7f8226c7dfdc9508ab31073baf65572d.webp'];
 const GROUPS = [
-  { id: 'upcoming', title: 'coming up', sub: 'Confirmed date and venue.', emptyTitle: 'nothing confirmed just yet', emptyText: 'When a date and venue are confirmed with a partner, the event will be pinned here with how to register.', emptyArt: '/assets/f3c50806d7f8b70cb5593b4f21db95d8.webp' },
-  { id: 'tentative', title: 'pencilled in', sub: 'Being planned with partners. Details may change or not go ahead.', emptyTitle: 'no plans pencilled in', emptyText: 'New ideas will appear here while we plan them with partners.', emptyArt: '/assets/984f22d0486100b2f8a2783e635b8099.webp' },
+  { id: 'upcoming', title: 'coming up', sub: 'Confirmed. Dates and venues are announced here.', emptyTitle: 'nothing coming up just yet', emptyText: 'When a date and venue are confirmed with a partner, the event will be pinned here with how to register.', emptyArt: '/assets/f3c50806d7f8b70cb5593b4f21db95d8.webp' },
+  { id: 'tentative', title: 'pencilled in', sub: 'Being planned with partners. Details may change or not go ahead.', emptyTitle: 'no plans pencilled in', emptyText: 'Sessions being arranged with partners will appear here.', emptyArt: '/assets/984f22d0486100b2f8a2783e635b8099.webp' },
   { id: 'completed', title: 'little memories', sub: 'Activities that have already happened.', emptyTitle: 'our first chapter is still being written', emptyText: 'Once our first activities have taken place, they’ll be kept here.', emptyArt: '/assets/654ee6a501965a87ff06ae83132fb3c5.webp' }
 ];
 class Component extends DCLogic {

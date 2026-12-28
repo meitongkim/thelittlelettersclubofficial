@@ -9,8 +9,7 @@ Source of truth: the TLLC Claude Design canvas. This folder is the static export
 |---|---|---|
 | `/` | Home | Rebuilt in the 2027 order (below) |
 | `/campaigns/` | Campaign board | **New.** Search, studio and programme filters, status chips, empty state, verified-email interest |
-| `/campaigns/a-little-letter-for-the-new-year/` | Campaign brief | **New.** Proposed, dates TBC, not open |
-| `/campaigns/between-the-little-pages/` | Campaign brief | **New.** Proposed Little Things Studio example, not open |
+| `/campaigns/<slug>/` (10 briefs) | Campaign briefs | **New.** All ten campaigns marked **Confirmed · opening soon**; dates and submission links "to be announced" |
 | `/studios/` | Five creative studios | **New** |
 | `/projects/` | Projects | **New.** Across Generations, Across Borders (TLLC × YSP, first circle forming), flagships, collections, first activity |
 | `/programmes/little-library/` | The Little Library | **New.** In development; Book No. 001 working title |
@@ -34,7 +33,8 @@ Source of truth: the TLLC Claude Design canvas. This folder is the static export
 - `/community/` → `/collaborate/` (temporary)
 - `/join/` → `/volunteer/#join` (temporary)
 - Every legacy `*.html` address → its clean URL (permanent)
-- The `Opportunities` canvas page is kept, not deleted; its nine example tasks now live on `/campaigns/` as "campaign ideas" (one merged into *Between the Little Pages*).
+- The `Opportunities` canvas page is kept, not deleted; its nine example tasks are now confirmed campaigns on `/campaigns/` (one merged into *Between the Little Pages*).
+- Founder decision (28 Dec 2026): campaigns, programmes, the Sunshine Letters collection and the Letters & Little Blooms workshop are shown as **confirmed**, with dates, partners and submission links "to be announced". A campaign still shows as *Open now* only once its dates, cap, submission link and consent steps are set.
 
 ## Homepage order
 1. Campaign banner (derived from campaign data: "in preparation", "coming up" or "open now")

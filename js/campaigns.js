@@ -4,8 +4,8 @@
  * this file is downloaded by every visitor.
  *
  * Campaign status flow: draft -> upcoming -> open -> in_review -> completed -> archived
- *   draft      shown as "Proposed · in planning" (not open, dates not set)
- *   upcoming   approved and scheduled; registration of interest only
+ *   draft      shown as "In planning" (not shown as confirmed)
+ *   upcoming   confirmed; shown as "Confirmed · opening soon" until dates and the submission link are set
  *   open       accepting work. Only shown as open when startsAt, closesAt, maxContributions,
  *              submissionUrl and consentReady are all set (see view() below). Otherwise it is
  *              shown as upcoming, so a half-configured record can never look open.
@@ -68,15 +68,15 @@
       programme: 'seasons-of-kindness', studioTags: ['letters-cards', 'arts-crafts', 'illustration-design', 'translation-writing'],
       title: 'A Little Letter for the New Year',
       excerpt: 'Make a warm everyday letter, a card or bookmark, a poster of everyday kindness, or translate an approved letter. Create from anywhere; no purchase or postage needed.',
-      why: 'Small, handmade notes can make the start of a year feel a little brighter. This is our first proposed remote campaign, built on the Sunshine Letters idea: warm, readable, joyful work that a local reviewer can share at supervised letter circles when a host is ready.',
-      intendedAudience: 'Older adults taking part in supervised, host-run letter circles in Singapore, once a host confirms.',
-      intendedUse: 'Reviewed work may be shared, anonymously, at supervised letter circles. Nothing is promised to be delivered until a host is confirmed.',
-      partnerStatus: 'Host to be confirmed',
+      why: 'Small, handmade notes can make the start of a year feel a little brighter. This is our first remote campaign, built on the Sunshine Letters idea: warm, readable, joyful work that a local reviewer can share at supervised letter circles when a host is ready.',
+      intendedAudience: 'Older adults taking part in supervised, host-run letter circles in Singapore.',
+      intendedUse: 'Reviewed work may be shared, anonymously, at supervised letter circles run by a host.',
+      partnerStatus: 'To be announced',
       mode: 'Remote',
-      status: 'draft',
+      status: 'upcoming',
       startsAt: '', closesAt: '', timezone: 'Asia/Singapore',
-      durationNote: 'About two weeks. Launch and closing dates to be confirmed.',
-      maxContributions: null, perVolunteerCap: 'One or two pieces per volunteer (to be confirmed before launch)',
+      durationNote: 'About two weeks. Dates will be announced here.',
+      maxContributions: null, perVolunteerCap: 'One or two pieces per volunteer',
       estimatedEffort: '15 minutes to 2 hours, depending on what you make',
       deliverables: [
         { studio: 'letters-cards', what: 'A warm everyday letter', spec: 'About 100 words. Typed or handwritten (scan or clear photo).', effort: '15–30 minutes' },
@@ -87,7 +87,7 @@
       allowedFormats: ['PNG', 'PDF', 'JPG scan or photo', 'Plain text for letters'],
       materials: 'Whatever you already have: paper and pens, or a drawing app. No purchase or international postage required.',
       contentRules: STD_RULES,
-      templates: 'Templates and examples will be added when the brief is approved.',
+      templates: 'Templates and examples will be added here with the dates.',
       eligibility: 'Open to contributors anywhere. Age eligibility is being confirmed: we will not accept work from volunteers under 18 until guardian consent and safeguarding steps are approved.',
       consentRequirements: 'Work stays private by default. Showing it in our gallery needs separate, optional permission, which you can withdraw.',
       reviewProcess: 'A local reviewer checks each piece and decides whether it suits supervised letter circles, subject to host readiness. You may be asked for a small revision.',
@@ -102,13 +102,13 @@
       programme: 'little-things-studio', studioTags: ['arts-crafts', 'illustration-design'],
       title: 'Between the Little Pages',
       excerpt: 'A bookmark is a tiny companion to a good story. Create an original, printable 2 × 6 inch bookmark with an illustration and an encouraging note.',
-      why: 'An example Little Things Studio campaign. Proposed theme: \u2018Little Things to Look Forward To\u2019.',
-      intendedAudience: 'To be confirmed with an approved community partner.',
-      intendedUse: 'Approved bookmarks may be compiled by local coordinators for partner-approved distribution. Nothing is promised until a partner confirms.',
-      partnerStatus: 'Partner to be confirmed',
-      mode: 'Remote', status: 'draft', startsAt: '', closesAt: '', timezone: 'Asia/Singapore',
-      durationNote: 'Deadline, eligible participants, audience and review capacity are confirmed before launch.',
-      maxContributions: null, perVolunteerCap: '1–2 designs per person (proposed)',
+      why: 'A Little Things Studio campaign. Theme: \u2018Little Things to Look Forward To\u2019.',
+      intendedAudience: 'Shared through an approved community partner, announced with the dates.',
+      intendedUse: 'Approved bookmarks may be compiled by local coordinators for partner-approved distribution.',
+      partnerStatus: 'To be announced',
+      mode: 'Remote', status: 'upcoming', startsAt: '', closesAt: '', timezone: 'Asia/Singapore',
+      durationNote: 'Dates will be announced here.',
+      maxContributions: null, perVolunteerCap: '1–2 designs per person',
       estimatedEffort: '30–60 minutes, depending on complexity',
       deliverables: [
         { studio: 'arts-crafts', what: 'An original printable bookmark', spec: '2 × 6 in, with an illustration and an encouraging note. PDF/PNG at 300 dpi, or a high-resolution photo of handmade work.', effort: '30–60 minutes' }
@@ -116,8 +116,8 @@
       allowedFormats: ['PDF', 'PNG', 'High-resolution photo of handmade work'],
       materials: 'Whatever you already have. No purchase or postage.',
       contentRules: ['Readable type; no unlicensed images.', 'No contact details.', 'No religious or political messaging, and no assumptions about the reader.'].concat(STD_RULES.slice(0, 1)),
-      templates: 'Template to be prepared.',
-      eligibility: 'To be confirmed before launch, following TLLC\u2019s volunteer eligibility policy.',
+      templates: 'A template will be added here with the dates.',
+      eligibility: 'Follows TLLC\u2019s volunteer eligibility policy, set out in the brief when dates are announced.',
       consentRequirements: 'Work stays private by default. Gallery display needs separate, optional permission.',
       reviewProcess: 'Reviewers check audience suitability, respectful language, readability, originality and file quality, and may ask for a revision.',
       timeReporting: 'Actual reasonable service time is reviewed, not automatically granted. No prizes.',
@@ -127,26 +127,41 @@
     }
   ];
 
-  // Campaign ideas carried over from the opportunity board (formerly EX-01 to EX-09). Not open, no dates.
-  var IDEAS = [
-    ['seasonal-letters-of-encouragement', 'dear-you', ['letters-cards'], 'Seasonal letters of encouragement', 'Write and decorate a short, warm letter for a seasonal campaign.', 'About 1–2 hours'],
-    ['postcards-across-generations', 'seasons-of-kindness', ['letters-cards', 'illustration-design'], 'Postcards Across Generations', 'Design and write postcards for an intergenerational campaign.', 'About 1–2 hours'],
-    ['illustrated-mini-book-team', 'little-library', ['creative-resources', 'illustration-design', 'translation-writing'], 'Illustrated mini-book team', 'Join a small team to write and illustrate a short picture book.', 'About 2 hours a week over 4–6 weeks'],
-    ['bilingual-activity-sheets', 'little-library', ['translation-writing', 'creative-resources'], 'Bilingual activity sheets', 'Create simple activity sheets in English and a second language a host needs.', 'About 3–4 hours'],
-    ['craft-templates-for-a-workshop', 'little-things-studio', ['arts-crafts'], 'Craft templates for a workshop', 'Draw simple printable templates for a paper-flower or card-making session.', 'About 3 hours'],
-    ['programme-recap-writer', 'stories-that-connect', ['translation-writing'], 'Programme recap writer', 'Turn notes and approved photos from a project into a short journal recap.', 'About 2–3 hours'],
-    ['short-video-editing', 'stories-that-connect', ['illustration-design'], 'Short video editing', 'Edit a 30–60 second clip from approved footage with captions.', 'About 3–4 hours'],
-    ['the-kindness-calendar', 'seasons-of-kindness', ['illustration-design', 'letters-cards'], 'The Kindness Calendar', 'Illustrate one day of a shared calendar of small, kind ideas.', 'About 1–2 hours']
+  // Campaigns carried over from the first opportunity board (formerly EX-01 to EX-09).
+  var MORE = [
+    ['seasonal-letters-of-encouragement', 'dear-you', ['letters-cards'], 'Seasonal letters of encouragement', 'Write and decorate a short, warm letter for a seasonal campaign.', 'About 1–2 hours',
+      [['One letter, using the campaign prompt', 'Written in the Little Letterbox or by hand (scan or clear photo).'], ['Optional decoration', 'Hand-drawn doodles or stickers.']], 'Individual'],
+    ['postcards-across-generations', 'seasons-of-kindness', ['letters-cards', 'illustration-design'], 'Postcards Across Generations', 'Design and write postcards for an intergenerational campaign.', 'About 1–2 hours',
+      [['Two or three illustrated postcards', 'Original artwork; scans or clear photos of handmade cards are welcome.'], ['A short, friendly message on each', 'Warm, readable and free of personal details.']], 'Individual or team'],
+    ['illustrated-mini-book-team', 'little-library', ['creative-resources', 'illustration-design', 'translation-writing'], 'Illustrated mini-book team', 'Join a small team to write and illustrate a short picture book.', 'About 2 hours a week over 4–6 weeks',
+      [['A 12–16 page story, written and illustrated as a team', 'Shared team folder, then editorial review for age-suitability.'], ['Revisions after editorial review', 'Small changes requested by the editor.']], 'Team'],
+    ['bilingual-activity-sheets', 'little-library', ['translation-writing', 'creative-resources'], 'Bilingual activity sheets', 'Create simple activity sheets in English and a second language a host needs.', 'About 3–4 hours',
+      [['One printable activity sheet in two languages', 'PDF. A second speaker of the language checks it before it is used.'], ['A note on the reading level', 'A line or two for the reviewer.']], 'Individual'],
+    ['craft-templates-for-a-workshop', 'little-things-studio', ['arts-crafts'], 'Craft templates for a workshop', 'Draw simple printable templates for a paper-flower or card-making session.', 'About 3 hours',
+      [['Two or three printable templates', 'PDF. Each template is test-printed before a workshop uses it.'], ['Short step-by-step instructions', 'Clear, numbered steps.']], 'Individual or team'],
+    ['programme-recap-writer', 'stories-that-connect', ['translation-writing'], 'Programme recap writer', 'Turn notes and approved photos from a project into a short journal recap.', 'About 2–3 hours',
+      [['A 400–600 word recap', 'Sent to the editor as a draft.'], ['Suggested captions for approved photos', 'Only photos with media consent.']], 'Individual'],
+    ['short-video-editing', 'stories-that-connect', ['illustration-design'], 'Short video editing', 'Edit a 30–60 second clip from approved footage with captions.', 'About 3–4 hours',
+      [['One short edit with captions', 'Only footage with media consent may be used.'], ['One revision after review', 'Small changes requested by the reviewer.']], 'Individual'],
+    ['the-kindness-calendar', 'seasons-of-kindness', ['illustration-design', 'letters-cards'], 'The Kindness Calendar', 'Illustrate one day of a shared calendar of small acts of kindness.', 'About 1–2 hours',
+      [['One illustrated calendar square', 'The team assembles and reviews the full calendar.'], ['A one-line kindness prompt', 'Short, warm and suitable for any age.']], 'Team']
   ].map(function (r, i) {
-    return { id: 'idea-' + (i + 1), slug: r[0], idea: true, programme: r[1], studioTags: r[2], title: r[3], excerpt: r[4],
-      mode: 'Remote', status: 'draft', startsAt: '', closesAt: '', timezone: 'Asia/Singapore', estimatedEffort: r[5] + ' (estimate)',
-      partnerStatus: 'Not yet scoped', applicationUrl: '', submissionUrl: '', consentReady: false, contentRules: STD_RULES,
-      createdAt: '2026-12-28', updatedAt: '2026-12-28' };
+    return { id: 'c-2027-' + String(i + 3).padStart(3, '0'), slug: r[0], programme: r[1], studioTags: r[2], title: r[3], excerpt: r[4], why: r[4],
+      mode: 'Remote', status: 'upcoming', startsAt: '', closesAt: '', timezone: 'Asia/Singapore', estimatedEffort: r[5] + ' (estimate)', joinAs: r[7],
+      deliverables: r[6].map(function (d) { return { studio: r[2][0], what: d[0], spec: d[1], effort: '' }; }),
+      durationNote: 'Dates will be announced here.', partnerStatus: 'To be announced', materials: 'Whatever you already have. No purchase or postage.',
+      eligibility: 'Set out in the brief when dates are announced. Under-18 participation needs guardian arrangements confirmed first.',
+      consentRequirements: 'Work stays private by default. Gallery display needs separate, optional permission.',
+      reviewProcess: 'Every piece is reviewed against the brief before it is used, and you may be asked for a small revision.',
+      timeReporting: 'You report the actual time you spent. Hours are recorded only after a reviewer verifies them.',
+      applicationUrl: '', submissionUrl: '', consentReady: false, contentRules: STD_RULES, createdAt: '2026-12-28', updatedAt: '2026-12-28' };
   });
+  CAMPAIGNS = CAMPAIGNS.concat(MORE);
+  var IDEAS = [];
 
-  var LABEL = { draft: 'Proposed · in planning', upcoming: 'Upcoming', open: 'Open now', in_review: 'Closed · in review', completed: 'Completed', archived: 'Archived' };
+  var LABEL = { draft: 'In planning', upcoming: 'Confirmed · opening soon', open: 'Open now', in_review: 'Closed · in review', completed: 'Completed', archived: 'Archived' };
   var GROUP = { draft: 'proposed', upcoming: 'upcoming', open: 'open', in_review: 'closed', completed: 'closed', archived: 'closed' };
-  var CLS = { draft: 'status status--planned', upcoming: 'status status--planned', open: 'status status--open', in_review: 'status status--ready', completed: 'status status--ready', archived: 'status status--ready' };
+  var CLS = { draft: 'status status--planned', upcoming: 'status status--ready', open: 'status status--open', in_review: 'status status--ready', completed: 'status status--ready', archived: 'status status--ready' };
 
   function canOpen(c) { return !!(c.startsAt && c.closesAt && c.maxContributions && c.submissionUrl && c.consentReady); }
   function effective(c, now) {
@@ -183,16 +198,16 @@
   function view(c, now) {
     var s = effective(c, now);
     var studios = (c.studioTags || []).map(function (t) { for (var i = 0; i < STUDIOS.length; i++) if (STUDIOS[i].id === t) return STUDIOS[i].short; return t; });
-    var deadline = c.closesAt ? fmt(c.closesAt, c.timezone) : 'Dates to be confirmed';
+    var deadline = c.closesAt ? fmt(c.closesAt, c.timezone) : 'To be announced';
     return {
       slug: c.slug, title: c.title, excerpt: c.excerpt, idea: !!c.idea, candidate: !!c.candidate,
       status: s, statusLabel: LABEL[s], statusCls: CLS[s], group: GROUP[s], isOpen: s === 'open',
       programme: (PROGRAMMES[c.programme] || {}).name || '', studios: studios, studioTags: c.studioTags || [],
-      studioText: studios.join(' · '), mode: c.mode, effort: c.estimatedEffort || 'To be confirmed',
+      studioText: studios.join(' · '), mode: c.mode, effort: c.estimatedEffort || 'Set out in the brief',
       formats: (c.allowedFormats || []).join(', ') || 'Set in the brief',
       deadline: deadline, deadlineLocal: c.closesAt ? local(c.closesAt) : '',
-      opens: c.startsAt ? fmt(c.startsAt, c.timezone) : 'To be confirmed', timezone: c.timezone,
-      href: href(c.slug), partnerStatus: c.partnerStatus || 'To be confirmed',
+      opens: c.startsAt ? fmt(c.startsAt, c.timezone) : 'To be announced', timezone: c.timezone,
+      href: href(c.slug), partnerStatus: c.partnerStatus || 'To be announced',
       submitUrl: s === 'open' ? c.submissionUrl : '',
       interestMail: mail('Campaign interest: ' + c.title, INTEREST_BODY)
     };
