@@ -1,0 +1,244 @@
+[
+ {
+  "route": "/",
+  "component": "Main",
+  "title": "The Little Letters Club · Little creations. Lasting connections.",
+  "description": "A global youth-led creative volunteering movement turning art, letters and small acts of kindness into meaningful intergenerational connections. Based in Singapore, open to contributors around the world."
+ },
+ {
+  "route": "/about/",
+  "component": "About",
+  "title": "Our Story · The Little Letters Club",
+  "description": "Our story, mission, vision and values: a youth-led creative volunteering community founded in Singapore and open to young creators around the world."
+ },
+ {
+  "route": "/article/",
+  "component": "Article",
+  "title": "Why We Believe Little Things Matter · The Kindness Journal",
+  "description": "A Community Notes essay from The Little Letters Club on handwritten letters, listening and creating with care."
+ },
+ {
+  "route": "/campaigns/",
+  "component": "Campaigns",
+  "title": "Creative Campaigns · The Little Letters Club",
+  "description": "Browse remote creative campaigns from The Little Letters Club: status, deadline with time zone, formats and estimated effort."
+ },
+ {
+  "route": "/chapters/",
+  "component": "Chapters",
+  "title": "Our Chapters · TLLC",
+  "description": "TLLC chapters: Singapore is our active home chapter and India is forming. A chapter is a future supported route, never required to volunteer globally."
+ },
+ {
+  "route": "/collaborate/",
+  "component": "Community",
+  "title": "Collaborate · The Little Letters Club",
+  "description": "Schools, community hosts and youth groups: request a collection of cards, art or activity resources, or host a supervised letter circle with The Little Letters Club."
+ },
+ {
+  "route": "/collection/",
+  "component": "Collection",
+  "title": "The Sunshine Letters Project · The Little Letters Club",
+  "description": "Our proposed first collection: warm, illustrated cards for seniors in Singapore. Planning stage; partner not yet confirmed."
+ },
+ {
+  "route": "/contact/",
+  "component": "Contact",
+  "title": "Contact Us · The Little Letters Club",
+  "description": "Write to TLLC about volunteering, creative collaborations and community project ideas."
+ },
+ {
+  "route": "/creators/",
+  "component": "Creators",
+  "title": "Little Creators: the makers' journal · The Little Letters Club",
+  "description": "The Little Creators makers' journal: craft and letter-writing projects from The Little Letters Club, with materials lists, and space for volunteer creations and stories shared with permission."
+ },
+ {
+  "route": "/event/",
+  "component": "Event",
+  "title": "Letters & Little Blooms · The Little Letters Club",
+  "description": "A proposed intergenerational creative workshop: young volunteers and seniors making handwritten letters and miniature crafts together."
+ },
+ {
+  "route": "/events/",
+  "component": "Events",
+  "title": "Events · The Little Letters Club",
+  "description": "The Little Letters Club's scrapbook calendar: upcoming, tentative and completed workshops and creative sessions, with venue and accessibility details."
+ },
+ {
+  "route": "/exco/",
+  "component": "Exco",
+  "title": "Join the Founding EXCO · The Little Letters Club",
+  "description": "Apply for the 2026 Founding EXCO of The Little Letters Club: choose a role, share your experience and try one little creative challenge."
+ },
+ {
+  "route": "/gallery/",
+  "component": "Gallery",
+  "title": "Little Moments, Kept Forever · The Little Letters Club",
+  "description": "A scrapbook-style gallery of approved photographs and creations from The Little Letters Club."
+ },
+ {
+  "route": "/getinvolved/",
+  "component": "GetInvolved",
+  "title": "Get Involved · The Little Letters Club",
+  "description": "Volunteer, join the founding EXCO, partner with TLLC or find something to attend. There's a little place here for you."
+ },
+ {
+  "route": "/harman/",
+  "component": "Harman",
+  "title": "Harman · Regular Volunteer · The Little Letters Club",
+  "description": "Harman, Regular Volunteer at The Little Letters Club."
+ },
+ {
+  "route": "/impact/",
+  "component": "Impact",
+  "title": "Our Impact · The Little Letters Club",
+  "description": "Verified figures only: what The Little Letters Club has actually done so far, with definitions. No estimates."
+ },
+ {
+  "route": "/india/",
+  "component": "India",
+  "title": "TLLC India · Chapter Forming",
+  "description": "TLLC India is beginning. Join the founding community of young writers, makers, storytellers and organisers shaping the first India chapter of The Little Letters Club. Chapter status: forming."
+ },
+ {
+  "route": "/journal/",
+  "component": "Journal",
+  "title": "The Kindness Journal · TLLC",
+  "description": "Read creative guides, community notes and reflections from The Little Letters Club."
+ },
+ {
+  "route": "/kafia/",
+  "component": "Kafia",
+  "title": "Kafia · Head of Partnerships · The Little Letters Club",
+  "description": "Kafia, Head of Partnerships at The Little Letters Club."
+ },
+ {
+  "route": "/kym/",
+  "component": "Kym",
+  "title": "Kym · Head of Creative · The Little Letters Club",
+  "description": "Kym, Head of Creative at The Little Letters Club."
+ },
+ {
+  "route": "/laks/",
+  "component": "Laks",
+  "title": "Laks · Regular Volunteer · The Little Letters Club",
+  "description": "Laks, Regular Volunteer at The Little Letters Club."
+ },
+ {
+  "route": "/letterbox/",
+  "component": "Letterbox",
+  "title": "The Little Letterbox · The Little Letters Club",
+  "description": "Make a little letter: choose stationery, write, decorate with stickers and seal it in an envelope. A prototype letter studio from The Little Letters Club."
+ },
+ {
+  "route": "/letterpreview/",
+  "component": "LetterPreview",
+  "title": "A Little Letter for You · The Little Letters Club",
+  "description": "Open your little letter from The Little Letters Club.",
+  "noindex": true
+ },
+ {
+  "route": "/lynn/",
+  "component": "Lynn",
+  "title": "Lynn · Head of Programmes · The Little Letters Club",
+  "description": "Lynn, Head of Programmes at The Little Letters Club."
+ },
+ {
+  "route": "/meitong/",
+  "component": "MeiTong",
+  "title": "Mei Tong · Founder’s Corner · The Little Letters Club",
+  "description": "Founder’s Corner: Mei Tong, founder and president of The Little Letters Club."
+ },
+ {
+  "route": "/my-contributions/",
+  "component": "MyContributions",
+  "title": "My Contributions · The Little Letters Club",
+  "description": "A future private page for volunteers to see their own submissions, review status and verified hours. Not available yet."
+ },
+ {
+  "route": "/programmes/",
+  "component": "Programmes",
+  "title": "Creative Volunteering Programmes · TLLC",
+  "description": "Programme families at The Little Letters Club: Dear, You; Little Things Studio; Seasons of Kindness; Across Generations; and The Kindness Workshop."
+ },
+ {
+  "route": "/programmes/little-library/",
+  "component": "LittleLibrary",
+  "title": "The Little Library · The Little Letters Club",
+  "description": "The Little Library: a global creative activity book project. Book No. 001, A World of Little Joys (working title), is in development."
+ },
+ {
+  "route": "/programmes/little-things-studio/",
+  "component": "LittleThingsStudio",
+  "title": "Little Things Studio · The Little Letters Club",
+  "description": "Little Things Studio: remote arts, crafts and creative design for approved community initiatives. Campaigns are proposed and not open yet."
+ },
+ {
+  "route": "/projects/",
+  "component": "Projects",
+  "title": "Projects · The Little Letters Club",
+  "description": "Across Generations, Across Borders; The Little Library; Little Things Studio; Dear, You; Seasons of Kindness; and our collections, each with an honest status."
+ },
+ {
+  "route": "/remote/",
+  "component": "Remote",
+  "title": "Global Creative Volunteering · The Little Letters Club",
+  "description": "Create from anywhere: how remote creative volunteering works at The Little Letters Club, and the programmes behind our campaigns."
+ },
+ {
+  "route": "/sitemap/",
+  "component": "Sitemap",
+  "title": "Sitemap · The Little Letters Club",
+  "description": "Every page on The Little Letters Club website, in one place."
+ },
+ {
+  "route": "/standards/",
+  "component": "Standards",
+  "title": "Standards · The Little Letters Club",
+  "description": "Privacy, safeguarding, community rules, hours, copyright, accessibility and corrections at The Little Letters Club, in plain words."
+ },
+ {
+  "route": "/studios/",
+  "component": "Studios",
+  "title": "Creative Studios · The Little Letters Club",
+  "description": "Five creative studios for remote volunteers: Letters & Cards, Arts & Crafts, Illustration & Design, Creative Resources, and Translation & Writing."
+ },
+ {
+  "route": "/submit/",
+  "component": "Submit",
+  "title": "Submit Work · The Little Letters Club",
+  "description": "How submitting creative work to a TLLC campaign will work. Submissions open per campaign; nothing can be uploaded here yet."
+ },
+ {
+  "route": "/support/",
+  "component": "Support",
+  "title": "FAQ and Volunteer Handbook · The Little Letters Club",
+  "description": "Answers to common questions and practical guidance for TLLC volunteers. Policies live on our Standards page."
+ },
+ {
+  "route": "/supportus/",
+  "component": "SupportUs",
+  "title": "Support Us · The Little Giving Circle",
+  "description": "Support youth-led creativity and community connections through materials, project sponsorship, skills and partnerships."
+ },
+ {
+  "route": "/team/",
+  "component": "Team",
+  "title": "Meet the Team · The Little Letters Club",
+  "description": "Meet the people behind The Little Letters Club: our EXCO, active volunteers and friends."
+ },
+ {
+  "route": "/volunteer/",
+  "component": "Volunteer",
+  "title": "Volunteer · Join the Little Creators · The Little Letters Club",
+  "description": "Join the Little Creators: remote-first creative volunteering with an optional local pathway in Singapore. Register your interest by email."
+ },
+ {
+  "route": "/404",
+  "component": "NotFound",
+  "title": "Page not found · The Little Letters Club",
+  "description": "This page could not be found.",
+  "noindex": true
+ }
+]

@@ -189,7 +189,7 @@
 .llc-root .mk-bow { position: absolute; z-index: 2; top: -18px; right: 18px; width: 64px; height: auto; rotate: 8deg; }
 .llc-root .mk-card__top { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: start; }
 /* scalloped frame drawn with a radial-gradient mask */
-.llc-root .mk-scallop { display: grid; place-items: center; width: 104px; height: 104px; padding: 18px 16px 14px; background: url(assets/1fd942038df2a6213929319237908c99.webp) center / contain no-repeat; }
+.llc-root .mk-scallop { display: grid; place-items: center; width: 104px; height: 104px; padding: 18px 16px 14px; background: url(/assets/1fd942038df2a6213929319237908c99.webp) center / contain no-repeat; }
 .llc-root .mk-scallop img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
 .llc-root .mk-chip { justify-self: start; padding: 3px 10px; border-radius: 99px; background: rgba(255, 255, 255, .75); border: 1px solid rgba(139, 111, 97, .25); font: 600 12px/1.3 var(--font-sans); color: #6b5045; }
 .llc-root .mk-t { margin: 0; font-family: var(--font-display, 'Fraunces', serif); font-weight: 600; font-size: 21px; line-height: 1.2; color: var(--ink); }

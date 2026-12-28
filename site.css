@@ -1284,7 +1284,7 @@ select.ctl { appearance: none; background-image: linear-gradient(45deg, transpar
 
 /* ===== new scrapbook stickers (ribbon divider, gingham, hearts) ===== */
 @media (max-width: 1200px) { .sb-hide-t { display: none !important; } }
-.sec-head--center::before { content: ""; display: block; width: 150px; height: 56px; margin: 0 auto 2px; background: url(assets/b46e3bd92b39c5d023fc0ce8ec05a35e.webp) center / contain no-repeat; }
+.sec-head--center::before { content: ""; display: block; width: 150px; height: 56px; margin: 0 auto 2px; background: url(/assets/b46e3bd92b39c5d023fc0ce8ec05a35e.webp) center / contain no-repeat; }
 .form-card { position: relative; }
 .sb-i[src$="b34436f0cd7b5c6aefb1850692c4cf45"] { filter: drop-shadow(0 3px 4px rgba(88,60,48,.18)); }
 

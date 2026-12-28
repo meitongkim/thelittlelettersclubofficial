@@ -1,5 +1,7 @@
 # The Little Letters Club — website
 
+> **2027 remote-first redesign (branch `remote-first-2027`, preview only).** Route map, migration notes, data model and acceptance status: see [`MIGRATION.md`](MIGRATION.md). Campaigns live in `js/campaigns.js`. Rebuild from the design canvas with `tools/build_static.py`.
+
 Static website for The Little Letters Club (TLLC), Singapore. Plain HTML, CSS and JavaScript: no build step, no server code.
 
 ## Clean URLs
@@ -11,14 +13,14 @@ Every page lives in its own folder, so addresses have no `.html`:
 
 `vercel.json` is included: it adds clean-URL handling (`/about` → `/about/`), redirects old `.html` addresses, long caching for images and basic security headers.
 
-1. **GitHub:** put **everything inside this folder** at the root of the `meitongkim/thelittlelettersclub` repository (`index.html` and `vercel.json` at the top level), replacing the old files.
+1. **GitHub:** put **everything inside this folder** at the root of the `meitongkim/thelittlelettersclubofficial` repository (`index.html` and `vercel.json` at the top level), replacing the old files.
 2. **Vercel:** Add New → Project → import `thelittlelettersclub`. Framework preset: **Other**. Leave Build Command and Install Command empty; Output Directory: `.` (root). Deploy.
 3. **Domain:** in the project, Settings → Domains → add `thelittlelettersclub.org`, then `www.thelittlelettersclub.org` (set it to redirect to the main domain).
 4. **Porkbun DNS** (Domain Management → DNS): delete Porkbun's default parking records (the ALIAS/CNAME pointing to `pixie.porkbun.com`), then add the records Vercel shows. Usually:
    - `A` · host *(blank)* · `76.76.21.21`
    - `CNAME` · host `www` · `cname.vercel-dns.com`
    Use Vercel's values if they differ. HTTPS is issued automatically once DNS connects (minutes to a few hours).
-5. **Email:** the site uses `hello@`, `volunteer@` and `partnerships@thelittlelettersclub.org`. In Porkbun → Email Forwarding, forward all three to an inbox you check.
+5. **Email:** the site now shows only the verified address `office@thelittlelettersclubsg.com`. If you set up `.org` forwarding later, test it before showing those addresses again.
 
 To preview locally: run `python3 -m http.server` in this folder and open http://localhost:8000 (opening files directly with `file://` will not work).
 
@@ -48,29 +50,7 @@ Each folder holds one `index.html`. The page's text and layout lives inside that
 
 ## Before launch checklist
 
-**Connect the forms.** No form sends or stores anything yet; each one says so clearly after submitting. Connect each one to a form or mailing-list service, then swap the prototype message for a real thank-you:
-
-| Placeholder | Where | What to connect |
-|---|---|---|
-| `[NEWSLETTER_ENDPOINT]` | footer "a little note in your inbox?" box and the Subscribe pop-up | mailing list (e.g. Mailchimp, Brevo). Save both consent ticks with a timestamp |
-| `[VOLUNTEER_FORM_ENDPOINT]` | `/volunteer/` interest form | form service or Google Form |
-| `[CONTACT_FORM_ENDPOINT]` | `/contact/` | form service or email |
-| `[PARTNERSHIP_FORM_ENDPOINT]` | `/community/` | form service or email |
-
-The EXCO application at `/exco/` is already live (Google Form https://forms.gle/XT2Qsqi6GL8y7t2c8).
-
-**Fill in the policy contacts** on `/support/`: `[PRIVACY_CONTACT]`, `[WHISTLEBLOWING_CONTACT]` and the safeguarding lead `[TO BE NAMED]`. The Privacy Notice, Terms of Use and Whistleblowing Policy are marked "Pending review": have them reviewed (Singapore PDPA for privacy) and replace them with the adopted versions before collecting anyone's details.
-
-**People and photos.** Confirm consent for every person on the Team and profile pages. Add real photos to the gallery only once publication approval and media consent are recorded.
-
-**Accounts.** Confirm `hello@thelittlelettersclub.org` receives mail and the Instagram handle `@thelittlelettersclubsg` is correct.
-
-**Private areas.** HQ, the volunteer console and the Little Creator dashboard are not in this site and need a secure backend (authentication, database-enforced access, MFA for admins) before they go live.
-
-**Little Postbox.** The first notes are kindness prompts drafted for TLLC review. Edit them in the home page `index.html` (search for `POSTBOX`).
-
-Generated from the TLLC Claude Design canvas.
-
+See **Decisions still needed** in `MIGRATION.md`. In short: approve the privacy notice, choose the Phase 1 intake (TLLC-owned Google Form with a restricted Sheet, or the Supabase backend in `api/` + `supabase/`), set the first campaign's dates, cap, reviewers and private submission link, and name a safeguarding lead. The newsletter stays paused (`NEWSLETTER_OPEN = false`) until then.
 
 ## What's in this version (December 2026)
 
@@ -78,3 +58,11 @@ Generated from the TLLC Claude Design canvas.
 - Interactive Little Postbox on the home page; volunteer journey pathway; Polaroid gallery; Little Creators makers' journal; Events calendar (`/events/`).
 - Shared motion system: see `MOTION.md`. Where every image is used: see `ASSET_MAP.md`.
 - Newsletter postcards (home + footer) post to `/api/subscribe`. Until it is configured they show an honest "not open yet" message. Setup: `BACKEND.md`.
+
+
+## What's in this version (December 2026, 2027 redesign)
+
+- Remote-first navigation: Home · Volunteer · Campaigns · Our Work · Our Impact · About · Join Us.
+- New pages: campaigns (board + briefs), studios, projects, The Little Library, Little Things Studio, submit, my contributions, impact, standards, collaborate.
+- All prototype forms replaced by the verified email route; newsletter paused.
+- New opening screen (postcard around the globe), canonical/Open Graph metadata, 2027 footer.
