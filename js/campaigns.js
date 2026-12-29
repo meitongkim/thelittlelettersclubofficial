@@ -4,14 +4,15 @@
  * this file is downloaded by every visitor.
  *
  * Campaign status flow: draft -> upcoming -> open -> in_review -> completed -> archived
- *   draft      shown as "In planning" (not shown as confirmed)
- *   upcoming   confirmed; shown as "Confirmed · opening soon" until dates and the submission link are set
- *   open       accepting work. Only shown as open when startsAt, closesAt, maxContributions,
- *              submissionUrl and consentReady are all set (see view() below). Otherwise it is
- *              shown as upcoming, so a half-configured record can never look open.
- *   in_review  submissions closed, team reviewing
- *   completed  finished; outcomes only once verified
- *   archived   kept for the record
+ *   draft      "In planning"
+ *   upcoming   "Upcoming"
+ *   open       "Open for submissions". Only shown when the submission form (F05) is published and
+ *              tested AND every approval below is in place (see canOpen()). Otherwise the record is
+ *              shown as Upcoming, so a half-configured record can never look open.
+ *   in_review  "Closed — under review"
+ *   completed  "Completed"; outcomes only once verified
+ *   archived   "Archived"
+ * Proposed dates are NOT stored here: this file is public. Add startsAt/closesAt only after approval.
  * Dates: ISO strings with offset, e.g. '2027-01-05T09:00:00+08:00'; timezone: IANA name.
  */
 (function () {
@@ -19,27 +20,86 @@
 
   var OFFICE_EMAIL = 'office@thelittlelettersclubsg.com';
 
+  // ---- Google Forms ----
+  // This file is public. Paste ONLY a form's responder link (https://docs.google.com/forms/d/e/.../viewform).
+  // NEVER an editor link (.../edit) or a response Sheet link.
+  // campaignIdEntry is the "entry.123456" name of the form's Campaign ID question (Get pre-filled link),
+  // so each response carries the campaign it belongs to. Set tested: true only after a test response
+  // has reached the private Sheet with the right campaign ID.
+  var FORMS = {
+    volunteer:    { code: 'F03', name: 'New volunteers',        responderUrl: '', campaignIdEntry: '', tested: false },
+    registration: { code: 'F04', name: 'Campaign registration', responderUrl: '', campaignIdEntry: '', tested: false },
+    submission:   { code: 'F05', name: 'Creative submission',   responderUrl: '', campaignIdEntry: '', tested: false },
+    hours:        { code: 'F06', name: 'Volunteer hours claim', responderUrl: '', campaignIdEntry: '', tested: false }
+  };
+  var RESPONDER = /^https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform(\?[^#]*)?$/;
+
   // ---- Creative studios: the volunteer skills structure ----
   var STUDIOS = [
     { id: 'letters-cards', name: 'Letters & Cards', short: 'Letters & Cards',
-      blurb: 'Thoughtful short letters, seasonal cards, postcards and encouragement messages.',
-      examples: ['A warm everyday letter of about 100 words', 'A hand-drawn seasonal card', 'A postcard with a cheerful message'],
+      blurb: "Thoughtful handwritten letters, postcards, seasonal cards and encouragement messages.",
+      examples: ["A short everyday letter", "A hand-drawn seasonal card", "A cheerful postcard", "An encouragement message"],
+      tone: "pink",
+      intro: "For people who like putting kind words on paper. Write a short letter, decorate a card or design a postcard, typed or by hand.",
+      types: ["Encouragement letters", "Seasonal cards", "Postcards", "Short notes for a shared collection"],
+      beginner: ["A letter of about 100 words about something small you enjoy", "A folded card with one drawing and one warm line", "A postcard with a cheerful message"],
+      required: "Writing a few clear, warm sentences in a language the campaign asks for.",
+      optional: "Hand lettering, doodles or simple decoration.",
+      guidelines: ["Keep it readable: clear, generous writing helps older readers.", "Leave out names, addresses, social handles and details about real people.", "No health advice, fundraising, or religious or political messages."],
+      tutorials: ["five-thoughtful-ways-to-write-an-encouraging-card", "beginner-friendly-doodles-for-your-next-letter"],
+      desk: [["/assets/bbc8354548b7594caf9c4b403c4665ce.webp", 7, 22, 62, -6], ["/assets/3bfd3c04df622a23860ed6af65f1b650.webp", 36, 40, 56, 5], ["/assets/421a3a3dc32d661e1943c3c4c173b3d8.png", 76, 5, 19, 14], ["/assets/bceb9e4925691b876bad2e3b82653b97.png", 4, 3, 25, -8], ["/assets/719c0fd3aa3470b5bc42a2105b16d055.webp", 34, 2, 31, 0], ["/assets/4e7ce137a5961bdab27a027e4e188ac0.webp", 9, 70, 14, 0]],
       stamp: '/assets/1f6942d3f9c9f9e49c26fbb2705d9c2a.webp', tint: 'rf-tint--pink' },
     { id: 'arts-crafts', name: 'Arts & Crafts', short: 'Arts & Crafts',
-      blurb: 'Printable bookmarks, paper-craft templates, colouring pages and simple creative activity kits.',
-      examples: ['A 2 × 6 inch bookmark', 'A printable paper-flower template', 'A colouring page'],
+      blurb: "Bookmarks, paper crafts, squishies, floral templates and handmade creations.",
+      examples: ["A printable bookmark", "A paper-flower template", "A decorated squishy", "A handmade card"],
+      tone: "sage",
+      intro: "For people who like making things with their hands, on paper or with simple materials.",
+      types: ["Printable bookmarks", "Paper-craft and floral templates", "Decorated squishies", "Handmade cards and small creations"],
+      beginner: ["A 2 × 6 inch bookmark with one flower and a short note", "A paper-flower template with numbered steps", "A simple card made from paper you already have"],
+      required: "Following the size and format in the brief.",
+      optional: "Paper crafting, painting or digital layout.",
+      guidelines: ["Use what you have: no campaign asks you to buy supplies or post anything internationally.", "Photograph handmade work straight on, in good light.", "Original designs only."],
+      tutorials: [],
+      desk: [["/assets/24e485ba4ef01f609b344698d613ec34.webp", 22, 13, 54, -3], ["/assets/e68ad3374439e8fcc8e7ff6c85a13291.png", 77, 30, 17, 16], ["/assets/bcf92abea138ec5c5ee4447239796b9e.png", 3, 52, 21, -5], ["/assets/565707e69ceabe1888f57f3d02331d0b.webp", 68, 4, 27, 8], ["/assets/6574047dc93edcab24265e9bf00f766b.png", 1, 9, 31, -18], ["/assets/2bf716c199b7a063f6418f444ea10535.png", 68, 66, 21, 0]],
       stamp: '/assets/3b332e91a349aa311005e606609b7dae.webp', tint: 'rf-tint--sage' },
     { id: 'illustration-design', name: 'Illustration & Design', short: 'Illustration & Design',
-      blurb: 'Original illustrations, poster designs, visual campaign assets and accessible print layouts.',
-      examples: ['An A4 poster of everyday kindness', 'A spot illustration for a collection', 'A large-print layout'],
+      blurb: "Original illustrations, posters, colouring pages, campaign visuals and accessible designs.",
+      examples: ["A spot illustration", "An A4 poster", "A colouring page", "A large-print layout"],
+      tone: "sky",
+      intro: "For people who like drawing, and arranging things so they are clear and lovely to look at.",
+      types: ["Original illustrations", "Posters and campaign visuals", "Colouring pages", "Large-print and accessible layouts"],
+      beginner: ["One small drawing of an everyday kindness", "A colouring page with bold, simple outlines", "An A4 poster with one picture and one line"],
+      required: "Making your own artwork, by hand or in a drawing app.",
+      optional: "Digital design tools and print layout.",
+      guidelines: ["No copied, traced or AI-generated artwork unless a brief allows and labels it.", "Use strong contrast and readable type.", "Send print-ready PNG or PDF; clear scans are welcome."],
+      tutorials: ["beginner-friendly-doodles-for-your-next-letter"],
+      desk: [["/assets/68ae411739ac71c0a022d27da48c19e2.png", 11, 26, 68, -3], ["/assets/ddf2197f1b6162a2e344a418c25803a7.png", 18, 32, 23, -5], ["/assets/b1c64e3200e31e4c6b885a00dad9b777.png", 49, 33, 21, 8], ["/assets/0347fefc199c6e10c2cbfcb89c4b3cc4.png", 79, 12, 9, 24], ["/assets/2148139d1fd3dd48b06517c3c435c6f7.png", 87, 22, 9, 14], ["/assets/cce361d99d515c8a73c31165a054e935.png", 1, 28, 9, -22], ["/assets/0c2ac6e3f6daa89ef95e2b8076ada818.webp", 35, 0, 30, 0], ["/assets/881d162d68c3d1e1d6524d40af3d39e8.webp", 8, 4, 15, -10]],
       stamp: '/assets/f8789155e2e28bc830b3e39fd96ac131.webp', tint: 'rf-tint--sky' },
     { id: 'creative-resources', name: 'Creative Resources', short: 'Creative Resources',
-      blurb: 'Collaborative activity books, themed collections, intergenerational conversation prompts and accessible puzzles.',
-      examples: ['A page for a shared activity book', 'A set of conversation prompts', 'A simple large-print puzzle'],
+      blurb: "Activity books, picture books, puzzles, conversation cards and educational materials.",
+      examples: ["An activity-book page", "A picture-book page", "A simple puzzle", "Conversation cards"],
+      tone: "butter",
+      intro: "For people who like turning ideas into something others can use: a page, a puzzle or a set of prompts.",
+      types: ["Activity-book and picture-book pages", "Puzzles", "Conversation cards", "Educational materials"],
+      beginner: ["Five conversation prompts about favourite things", "A large-print word search", "One page for a shared activity book"],
+      required: "Writing instructions someone can follow without you there.",
+      optional: "Teaching, illustration or layout experience.",
+      guidelines: ["Write for readers of any age, in short sentences.", "Try your own puzzle first and include the answer.", "Note where any facts come from, and give no medical advice."],
+      tutorials: [],
+      desk: [["/assets/654ee6a501965a87ff06ae83132fb3c5.webp", 5, 37, 70, -4], ["/assets/cdb4a9982399d8b4f379d72aa3a16294.png", 58, 3, 38, 0], ["/assets/3c0a3ae76191e06118d50c76dd527777.webp", 5, 6, 30, 0], ["/assets/243b8f9bf025eacac5677addf9275bb5.png", 44, 9, 10, -10], ["/assets/97a01464bd3805c12bf7c948ef1fcc7b.webp", 53, 63, 42, 6]],
       stamp: '/assets/cae7e9d19b46583263bff02dfaaa6150.png', tint: 'rf-tint--butter' },
     { id: 'translation-writing', name: 'Translation & Writing', short: 'Translation & Writing',
-      blurb: 'Translate approved content, review language, or write stories and accessible prompts. Languages are assigned only when a host needs them.',
-      examples: ['Translate an approved letter', 'Check a translation as a second reader', 'Write a short, accessible story'],
+      blurb: "Translation of approved materials, creative storytelling, editorial writing and language review.",
+      examples: ["A translated approved letter", "A short, accessible story", "A second-reader language check", "An edited draft"],
+      tone: "lav",
+      intro: "For people who enjoy words: telling a short story, tidying a draft or carrying a message into another language.",
+      types: ["Translations of approved material", "Short creative stories", "Editorial writing", "Language review"],
+      beginner: ["A gentle story of about 150 words", "Reading a translation as a second reader", "Suggesting clearer wording for a draft"],
+      required: "Confidence in the language you write in. Translation needs both languages.",
+      optional: "Editing or subtitling experience.",
+      guidelines: ["Translate only approved text and keep its meaning.", "Languages are assigned only when a host needs them.", "Say when you are unsure, so a second reader can check."],
+      tutorials: [],
+      desk: [["/assets/9cd4e36ab98213f345fc7cbb8fade569.png", 6, 12, 54, -6], ["/assets/cd81d4073594af441f7fc9d8e748c990.png", 57, 4, 36, 7], ["/assets/02dad43b245f8c1e4f58c07ea00fee7a.webp", 41, 40, 54, 0], ["/assets/6d1b04307860d0d0511e68e4635f6e07.png", 2, 66, 31, -6], ["/assets/a7b92dfcd7888fc9521b9644c313fcbf.webp", 87, 45, 11, 14], ["/assets/9d9ef660138fc504a9050eb451d5f99a.webp", 20, 18, 14, 14]],
       stamp: '/assets/ddf2197f1b6162a2e344a418c25803a7.png', tint: 'rf-tint--lav' }
   ];
 
@@ -92,7 +152,7 @@
       consentRequirements: 'Work stays private by default. Showing it in our gallery needs separate, optional permission, which you can withdraw.',
       reviewProcess: 'A local reviewer checks each piece and decides whether it suits supervised letter circles, subject to host readiness. You may be asked for a small revision.',
       timeReporting: 'You report the actual time you spent. Hours are recorded only after a reviewer verifies them; they are not awarded just for submitting.',
-      applicationUrl: '', submissionUrl: '', consentReady: false,
+      consentReady: false,
       reviewOwner: 'To be confirmed', publishPermission: 'separate-opt-in',
       relatedCollection: '/collection/',
       createdAt: '2026-12-28', updatedAt: '2026-12-28'
@@ -121,7 +181,7 @@
       consentRequirements: 'Work stays private by default. Gallery display needs separate, optional permission.',
       reviewProcess: 'Reviewers check audience suitability, respectful language, readability, originality and file quality, and may ask for a revision.',
       timeReporting: 'Actual reasonable service time is reviewed, not automatically granted. No prizes.',
-      applicationUrl: '', submissionUrl: '', consentReady: false,
+      consentReady: false,
       reviewOwner: 'To be confirmed', publishPermission: 'separate-opt-in',
       createdAt: '2026-12-28', updatedAt: '2026-12-28'
     }
@@ -154,22 +214,51 @@
       consentRequirements: 'Work stays private by default. Gallery display needs separate, optional permission.',
       reviewProcess: 'Every piece is reviewed against the brief before it is used, and you may be asked for a small revision.',
       timeReporting: 'You report the actual time you spent. Hours are recorded only after a reviewer verifies them.',
-      applicationUrl: '', submissionUrl: '', consentReady: false, contentRules: STD_RULES, createdAt: '2026-12-28', updatedAt: '2026-12-28' };
+      consentReady: false, contentRules: STD_RULES, createdAt: '2026-12-28', updatedAt: '2026-12-28' };
   });
   CAMPAIGNS = CAMPAIGNS.concat(MORE);
   var IDEAS = [];
 
-  var LABEL = { draft: 'In planning', upcoming: 'Confirmed · opening soon', open: 'Open now', in_review: 'Closed · in review', completed: 'Completed', archived: 'Archived' };
-  var GROUP = { draft: 'proposed', upcoming: 'upcoming', open: 'open', in_review: 'closed', completed: 'closed', archived: 'closed' };
-  var CLS = { draft: 'status status--planned', upcoming: 'status status--ready', open: 'status status--open', in_review: 'status status--ready', completed: 'status status--ready', archived: 'status status--ready' };
+  // Founder approvals, per campaign. All must be true (with dates, a cap and consentReady) before any
+  // registration or submission button can appear.
+  CAMPAIGNS.forEach(function (c) { c.approvals = c.approvals || { dates: false, capacity: false, reviewer: false, eligibility: false }; });
 
-  function canOpen(c) { return !!(c.startsAt && c.closesAt && c.maxContributions && c.submissionUrl && c.consentReady); }
+  // Card details for the three campaigns featured on the home page (featured = order).
+  var CARDS = {
+    'a-little-letter-for-the-new-year': { featured: 1, medium: 'Letters, cards and illustration', effortShort: '15 minutes to 2 hours',
+      art: '/assets/c4142018fdd1a3c0cb79cdd93a58c7ca.png', cardText: 'Make a warm letter, card or bookmark to help a new year begin a little brighter.' },
+    'between-the-little-pages': { featured: 2, medium: 'Illustrated bookmark', effortShort: '30–60 minutes',
+      art: '/assets/654ee6a501965a87ff06ae83132fb3c5.webp', cardText: 'Design a printable bookmark with an illustration and an encouraging note.' },
+    'the-kindness-calendar': { featured: 3, medium: 'Illustration and short writing', effortShort: 'About 1–2 hours',
+      art: '/assets/d50c060daf8dbdffee66e86993e5bf98.png', cardText: 'Illustrate one day of a shared calendar of small acts of kindness.' }
+  };
+  CAMPAIGNS.forEach(function (c) { var card = CARDS[c.slug]; if (card) for (var k in card) c[k] = card[k]; });
+
+  var LABEL = { draft: 'In planning', upcoming: 'Upcoming', open: 'Open for submissions', in_review: 'Closed — under review', completed: 'Completed', archived: 'Archived' };
+  var GROUP = { draft: 'proposed', upcoming: 'upcoming', open: 'open', in_review: 'closed', completed: 'closed', archived: 'closed' };
+  var CLS = { draft: 'status status--planned', upcoming: 'status status--ready', open: 'status status--open', in_review: 'status status--review', completed: 'status status--done', archived: 'status status--archived' };
+
+  // A form is usable only when it is tested and has a responder link; campaign forms also need the ID field.
+  function formUrl(kind, c) {
+    var f = FORMS[kind];
+    if (!f || !f.tested || !RESPONDER.test(f.responderUrl)) return '';
+    if (!c) return f.responderUrl;
+    if (!/^entry\.\d+$/.test(f.campaignIdEntry)) return '';
+    return f.responderUrl + (f.responderUrl.indexOf('?') < 0 ? '?' : '&') + 'usp=pp_url&' + f.campaignIdEntry + '=' + encodeURIComponent(c.id);
+  }
+  function approved(c) {
+    var a = c.approvals || {};
+    return !!(c.startsAt && c.closesAt && c.maxContributions && c.consentReady && a.dates && a.capacity && a.reviewer && a.eligibility);
+  }
+  function canOpen(c) { return approved(c) && !!formUrl('submission', c); }
+  function canRegister(c, now) {
+    return (c.status === 'upcoming' || c.status === 'open') && approved(c) && Date.parse(c.closesAt) > (now || Date.now()) && !!formUrl('registration', c);
+  }
   function effective(c, now) {
     var s = c.status;
     now = now || Date.now();
     if (s === 'open' && !canOpen(c)) s = 'upcoming';
     if ((s === 'open' || s === 'upcoming') && c.closesAt && Date.parse(c.closesAt) < now) s = 'in_review';
-    if (s === 'upcoming' && c.startsAt && Date.parse(c.startsAt) <= now && canOpen(c) && c.status === 'open') s = 'open';
     return s;
   }
   function fmt(iso, tz) {
@@ -208,14 +297,21 @@
       deadline: deadline, deadlineLocal: c.closesAt ? local(c.closesAt) : '',
       opens: c.startsAt ? fmt(c.startsAt, c.timezone) : 'To be announced', timezone: c.timezone,
       href: href(c.slug), partnerStatus: c.partnerStatus || 'To be announced',
-      submitUrl: s === 'open' ? c.submissionUrl : '',
+      submitUrl: s === 'open' ? formUrl('submission', c) : '',
+      registerUrl: canRegister(c, now) ? formUrl('registration', c) : '',
+      hoursUrl: (s === 'open' || s === 'in_review' || s === 'completed') && (c.approvals || {}).reviewer ? formUrl('hours', c) : '',
+      id: c.id, featured: c.featured || 0, art: c.art || '', medium: c.medium || '', cardText: c.cardText || c.excerpt, effortShort: c.effortShort || c.estimatedEffort || 'Set out in the brief',
       interestMail: mail('Campaign interest: ' + c.title, INTEREST_BODY)
     };
   }
 
+  // Campaigns that use a studio. The home page, Studios page and interest picker all count from this.
+  function studioCampaigns(id) { return CAMPAIGNS.filter(function (c) { return c.status !== 'archived' && (c.studioTags || []).indexOf(id) > -1; }); }
+
   window.TLLC_DATA = {
+    studioCampaigns: studioCampaigns,
     OFFICE_EMAIL: OFFICE_EMAIL, STUDIOS: STUDIOS, PROGRAMMES: PROGRAMMES, CAMPAIGNS: CAMPAIGNS, IDEAS: IDEAS,
-    STATUS_LABEL: LABEL, effective: effective, canOpen: canOpen, view: view, href: href, mail: mail, fmt: fmt,
+    STATUS_LABEL: LABEL, FORMS: FORMS, formUrl: formUrl, effective: effective, canOpen: canOpen, canRegister: canRegister, view: view, href: href, mail: mail, fmt: fmt,
     INTEREST_BODY: INTEREST_BODY,
     JOIN_BODY: [
       'Hello TLLC,', '', "I'd like to join the Little Creators.", '',
