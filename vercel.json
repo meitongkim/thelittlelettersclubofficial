@@ -192,6 +192,16 @@
       "permanent": true
     },
     {
+      "source": "/newsletter.html",
+      "destination": "/newsletter/",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/unsubscribe.html",
+      "destination": "/newsletter/unsubscribe/",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true

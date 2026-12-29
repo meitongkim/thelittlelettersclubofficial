@@ -1,32 +1,64 @@
-# Newsletter backend (home + footer postcards)
+# Little Notes: newsletter sign-up
 
-Both postcard forms post to the same endpoint, `/api/subscribe` (in `api/subscribe.js`), which stores subscribers in a
-private Supabase table. The site shows its "you're on the list" animation only after the endpoint answers
-`200 { ok: true, stored: true }`, which it does only after re-reading the row from the database.
+The site's sign-up form posts to `/api/subscribe` (a Vercel function), which writes to a **private Google Sheet**
+with a Google service account. Editions are written and sent by hand from Gmail. The browser never receives any
+credential, sheet ID or subscriber data.
 
-Until it is configured, the endpoint answers `503 not_configured` and visitors see: "Sign-ups aren't open just yet."
+The older Supabase version of the endpoint was never switched on and has been replaced
+(`supabase/newsletter_subscribers.sql` is no longer used).
 
-## Set it up (about 15 minutes)
+## Endpoints
+| Request | Answer |
+|---|---|
+| `GET /api/subscribe` | `{ "open": true/false }` |
+| `POST /api/subscribe` | `{ "ok": true, "stored": true }` only after Google confirms the row |
+| `GET /api/unsubscribe` | `{ "ready": true/false }` |
+| `POST /api/unsubscribe` | `{ "ok": true }`, the same whether or not the address was listed |
 
-1. Create a Supabase project (free tier is fine). Region: Singapore.
-2. In Supabase → SQL editor, run `supabase/newsletter_subscribers.sql`. It creates the table with Row Level Security on
-   and no public access, plus a small audit table.
-3. In Supabase → Project Settings → API, copy the **Project URL** and the **service_role** key.
-4. In Vercel → your project → Settings → Environment Variables (Production), add:
-   - `SUPABASE_URL` = the Project URL
-   - `SUPABASE_SERVICE_ROLE_KEY` = the service_role key (keep it secret; never put it in the website files)
-5. Redeploy. Test from https://thelittlelettersclub.org with your own email, then check the row in Supabase → Table editor.
+Errors: 400 `invalid_email` / `consent_required` / `bad_request`, 403 `forbidden_origin`, 409 `stale_form` / `contact_us`,
+429 `rate_limited`, 502 `store_failed`, 503 `not_configured`.
 
-Turn on multi-factor authentication for every Supabase and Vercel account that can see the register.
+## Environment variables (Vercel → Project → Settings → Environment Variables; names only here)
+| Name | Value | Secret |
+|---|---|---|
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | the service account's `client_email` | no |
+| `GOOGLE_PRIVATE_KEY` | the key's `private_key` (paste as is; `\n` sequences are handled) | **yes** |
+| `NEWSLETTER_SHEET_ID` | the ID in the sheet's address, between `/d/` and `/edit` | keep private |
+| `NEWSLETTER_OPEN` | `true` to accept sign-ups; anything else keeps the list closed | no |
+| `ALLOWED_ORIGINS` | optional extra origins, comma-separated (the site's own host is always allowed) | no |
 
-## Privacy
+Use **different values for Preview and Production**: Preview points at a copy of the sheet used only for testing.
 
-- Only the email, the consent wording/version, the form it came from and the time are stored. No IP address or user agent.
-- The endpoint never logs emails. No analytics receive form contents.
-- To unsubscribe someone, set `unsubscribed_at`, or delete the row if they ask to be erased. Every change is recorded in `newsletter_audit`.
-- Have the Privacy Notice reviewed (Singapore PDPA) before switching sign-ups on.
+## Sheet schema (tab `Subscribers`, row 1, this order)
+Subscriber ID · Email (private) · First Name (optional) · Subscribed At (SGT) · Source · Consent Given ·
+Consent Version · Consent At (SGT) · Status · Unsubscribed At (SGT) · Last Sent At (SGT) · Notes (internal)
 
-## Sending emails
+* Status: `Active`, `Unsubscribed`, `Suppressed` (blocks re-subscribing), `Pending` (manual use).
+* Source: `home`, `footer`, `journal`, `newsletter`.
+* Consent version `little-notes-v1` = "Yes, please email me Little Notes, the TLLC newsletter. I can unsubscribe at any time."
+  Change the wording and the version together.
+* If row 1 doesn't match, the endpoint refuses to write.
 
-The register is only a list. When you are ready to send updates, export it (or connect a mailing tool such as
-Brevo or Mailchimp) and include an unsubscribe link in every email.
+## Behaviour
+* Email is trimmed and lower-cased; an active address is never added twice.
+* Signing up again after unsubscribing (box ticked again) reactivates the row and notes the history.
+* Rate limit: 5 tries a minute per address per server instance, plus a hidden honeypot field. Add a Vercel Firewall
+  rate-limit rule on `/api/` for a site-wide limit.
+* Rare case: two sign-ups on different server instances in the same second could make two rows. Always send from
+  a de-duplicated list; unsubscribe updates every matching row.
+* Volunteer and application forms do not feed this list.
+
+## Sending an edition by hand
+1. In a helper tab: `=UNIQUE(FILTER(Subscribers!B2:B, Subscribers!I2:I="Active"))`.
+2. From the TLLC Google Workspace account, put your own address in To and the list in **BCC**.
+3. End every edition with: "To stop receiving Little Notes, visit https://thelittlelettersclub.org/newsletter/unsubscribe/
+   or reply with 'unsubscribe'." Handle replies in the sheet before the next send.
+4. Record it in the `Send Log` tab. Check Google's current sending limits before the list grows.
+5. Add the sent edition to `newsletter.js` (no subscriber details) so it appears in the archive.
+
+## Tests
+`node --test test/newsletter.test.js` (Google is faked; nothing real is touched).
+
+## Fallback
+If you prefer the F01 Google Form first: put its responder link in `GOOGLE_FORM_URL` (Postcard component) and the F02
+unsubscribe form's link in `F02_URL` (Unsubscribe page), only after both have been tested. Never use an edit link.

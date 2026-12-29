@@ -12,7 +12,22 @@
  *   in_review  "Closed — under review"
  *   completed  "Completed"; outcomes only once verified
  *   archived   "Archived"
- * Proposed dates are NOT stored here: this file is public. Add startsAt/closesAt only after approval.
+ * 2027 PLANNING SCHEDULE (added at the founder's request): records marked schedule:'planning' carry
+ * proposed dates. Pages show them, labelled "Planned", on previews only, never on the live domain.
+ * This file is public on any host, so put nothing here that must stay private.
+ * To confirm a campaign, set approvals.founder and approvals.dates to true. Sign-ups still need the
+ * other approvals and a tested form.
+ *
+ * Calendar fields, all optional, on any campaign or event (see calendar.js):
+ *   milestones: { registrationOpens, registrationCloses, volunteerConfirmation,
+ *                 onboarding: date or {start,end}, campaignStart, campaignEnd, submissionDeadline,
+ *                 review: {start,end}, revisionDeadline, outcomeNotification, hoursClaimOpens,
+ *                 hoursClaimCloses, hoursVerification: {start,end}, recapPublished, recognitionAvailable }
+ *   approvals:  { founder, dates, capacity, reviewer, eligibility }  nothing is dated until founder and dates are true
+ *   capacity:   { approved, applications, confirmed, registrationStatus: 'paused' }  totals only, never names
+ *   changes:    { submissionDeadline: 'previous date' }  shows "Extended"
+ *   cancelled:  true
+ *   outcomes:   { approved: true, contributionsReceived, contributionsApproved, verifiedHours, creationsDistributed }
  * Dates: ISO strings with offset, e.g. '2027-01-05T09:00:00+08:00'; timezone: IANA name.
  */
 (function () {
@@ -27,10 +42,11 @@
   // so each response carries the campaign it belongs to. Set tested: true only after a test response
   // has reached the private Sheet with the right campaign ID.
   var FORMS = {
-    volunteer:    { code: 'F03', name: 'New volunteers',        responderUrl: '', campaignIdEntry: '', tested: false },
-    registration: { code: 'F04', name: 'Campaign registration', responderUrl: '', campaignIdEntry: '', tested: false },
-    submission:   { code: 'F05', name: 'Creative submission',   responderUrl: '', campaignIdEntry: '', tested: false },
-    hours:        { code: 'F06', name: 'Volunteer hours claim', responderUrl: '', campaignIdEntry: '', tested: false }
+    volunteer:    { code: 'F03', name: 'New volunteers',        responderUrl: 'https://forms.gle/k8q6s4PHvugnxLe26', campaignIdEntry: '', tested: true, access: 'public' },
+    registration: { code: 'F04', name: 'Campaign registration', responderUrl: '', campaignIdEntry: '', tested: false, access: 'public' },
+    submission:   { code: 'F05', name: 'Creative submission',   responderUrl: '', campaignIdEntry: '', tested: false, access: 'public' },
+    // 'accepted' forms are for confirmed volunteers only: send the link privately and leave responderUrl empty here.
+    hours:        { code: 'F06', name: 'Volunteer hours claim', responderUrl: '', campaignIdEntry: '', tested: false, access: 'accepted' }
   };
   var RESPONDER = /^https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform(\?[^#]*)?$/;
 
@@ -234,21 +250,47 @@
   };
   CAMPAIGNS.forEach(function (c) { var card = CARDS[c.slug]; if (card) for (var k in card) c[k] = card[k]; });
 
-  var LABEL = { draft: 'In planning', upcoming: 'Upcoming', open: 'Open for submissions', in_review: 'Closed — under review', completed: 'Completed', archived: 'Archived' };
-  var GROUP = { draft: 'proposed', upcoming: 'upcoming', open: 'open', in_review: 'closed', completed: 'closed', archived: 'closed' };
-  var CLS = { draft: 'status status--planned', upcoming: 'status status--ready', open: 'status status--open', in_review: 'status status--review', completed: 'status status--done', archived: 'status status--archived' };
+  // Art for the other campaigns (existing TLLC illustrations). Contribution text comes from the brief.
+  var ART = {
+    'seasonal-letters-of-encouragement': 'fa7e14a253cbcfe269e9dcf2c4d63664', 'postcards-across-generations': '97a01464bd3805c12bf7c948ef1fcc7b',
+    'illustrated-mini-book-team': 'cdb4a9982399d8b4f379d72aa3a16294', 'bilingual-activity-sheets': 'cae7e9d19b46583263bff02dfaaa6150',
+    'craft-templates-for-a-workshop': '5f5795caf64ec9d7011a83e907effbba', 'programme-recap-writer': '02dad43b245f8c1e4f58c07ea00fee7a',
+    'short-video-editing': 'ddf2197f1b6162a2e344a418c25803a7'
+  };
+  CAMPAIGNS.forEach(function (c) {
+    if (!c.art && ART[c.slug]) c.art = '/_blob/' + ART[c.slug];
+    if (!c.medium) c.medium = c.deliverables[0].what;
+  });
+
+  // Saved campaigns: a list of campaign IDs kept in this browser only. Nothing is sent anywhere.
+  var SAVE_KEY = 'tllc-saved', memory = null;
+  function saved() {
+    if (memory) return memory.slice();
+    try { var v = JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; }
+  }
+  function toggleSaved(id) {
+    var list = saved(), i = list.indexOf(id);
+    if (i > -1) list.splice(i, 1); else list.push(id);
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(list)); memory = null; } catch (e) { memory = list; }
+    return list;
+  }
+
+  var LABEL = { draft: 'In planning', upcoming: 'Upcoming', open: 'Open for submissions', in_review: 'Closed — under review', completed: 'Completed', archived: 'Archived', cancelled: 'Cancelled' };
+  var GROUP = { draft: 'proposed', upcoming: 'upcoming', open: 'open', in_review: 'closed', completed: 'closed', archived: 'closed', cancelled: 'closed' };
+  var CLS = { draft: 'status status--planned', upcoming: 'status status--ready', open: 'status status--open', in_review: 'status status--review', completed: 'status status--done', archived: 'status status--archived', cancelled: 'status status--archived' };
 
   // A form is usable only when it is tested and has a responder link; campaign forms also need the ID field.
   function formUrl(kind, c) {
     var f = FORMS[kind];
-    if (!f || !f.tested || !RESPONDER.test(f.responderUrl)) return '';
+    // Short forms.gle links are fine for general forms only: they cannot carry a campaign ID.
+    if (!f || !f.tested || !(RESPONDER.test(f.responderUrl) || (!c && /^https:\/\/forms\.gle\/[A-Za-z0-9]+$/.test(f.responderUrl)))) return '';
     if (!c) return f.responderUrl;
     if (!/^entry\.\d+$/.test(f.campaignIdEntry)) return '';
     return f.responderUrl + (f.responderUrl.indexOf('?') < 0 ? '?' : '&') + 'usp=pp_url&' + f.campaignIdEntry + '=' + encodeURIComponent(c.id);
   }
   function approved(c) {
     var a = c.approvals || {};
-    return !!(c.startsAt && c.closesAt && c.maxContributions && c.consentReady && a.dates && a.capacity && a.reviewer && a.eligibility);
+    return !!(!c.cancelled && c.startsAt && c.closesAt && c.maxContributions && c.consentReady && a.founder && a.dates && a.capacity && a.reviewer && a.eligibility);
   }
   function canOpen(c) { return approved(c) && !!formUrl('submission', c); }
   function canRegister(c, now) {
@@ -257,6 +299,7 @@
   function effective(c, now) {
     var s = c.status;
     now = now || Date.now();
+    if (c.cancelled) return 'cancelled';
     if (s === 'open' && !canOpen(c)) s = 'upcoming';
     if ((s === 'open' || s === 'upcoming') && c.closesAt && Date.parse(c.closesAt) < now) s = 'in_review';
     return s;
@@ -264,12 +307,12 @@
   function fmt(iso, tz) {
     if (!iso) return '';
     try {
-      return new Intl.DateTimeFormat('en-SG', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz || 'Asia/Singapore', timeZoneName: 'short' }).format(new Date(iso));
+      return new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: tz || 'Asia/Singapore', timeZoneName: 'short' }).format(new Date(iso));
     } catch (e) { return iso; }
   }
   function local(iso) {
     if (!iso) return '';
-    try { return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short' }).format(new Date(iso)); } catch (e) { return ''; }
+    try { return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(iso)); } catch (e) { return ''; }
   }
   function href(slug) {
     return (typeof window !== 'undefined' && window.TLLC) ? '/campaigns/' + slug + '/' : 'Campaign.dc.html#' + slug;
@@ -288,18 +331,42 @@
     var s = effective(c, now);
     var studios = (c.studioTags || []).map(function (t) { for (var i = 0; i < STUDIOS.length; i++) if (STUDIOS[i].id === t) return STUDIOS[i].short; return t; });
     var deadline = c.closesAt ? fmt(c.closesAt, c.timezone) : 'To be announced';
+    var opens = c.startsAt ? fmt(c.startsAt, c.timezone) : 'To be announced';
+    var m = c.milestones || {}, state = scheduleState(c), planned = state === 'planned';
+    var pre = planned ? 'Planned: ' : '';
+    var day = function (v, year) {
+      var o = { day: 'numeric', month: 'short', timeZone: 'Asia/Singapore' };
+      if (year) o.year = 'numeric';
+      return new Intl.DateTimeFormat('en-SG', o).format(new Date(v.length === 10 ? v + 'T12:00:00+08:00' : v));
+    };
+    var span = function (a, b) { return a && b ? day(a) + ' to ' + day(b, true) : ''; };
+    var runs = state === 'hidden' ? '' : span(m.campaignStart, m.submissionDeadline);
+    var signup = state === 'hidden' ? '' : span(m.registrationOpens, m.registrationCloses);
+    var win = !runs && planningVisible() ? WINDOWS.filter(function (w) { return w.campaignId === c.id; })[0] : null;
+    if (planned && runs) { opens = pre + fmt(m.campaignStart, c.timezone); deadline = pre + fmt(m.submissionDeadline, c.timezone); }
+    var places = state !== 'hidden' && c.capacity && typeof c.capacity.approved === 'number' ? c.capacity.approved : null;
+    var when = runs ? pre + runs : win ? 'Planned window: ' + windowText(win) : 'To be announced';
+    var at = function (v) { return v ? new Date(v.length === 10 ? v + 'T00:00:00+08:00' : v).getTime() : null; };
+    var claim = state !== 'hidden' && m.hoursClaimOpens && m.hoursClaimCloses ? pre + span(m.hoursClaimOpens, m.hoursClaimCloses) : '';
     return {
+      opensOn: state === 'hidden' ? null : at(m.campaignStart), dueOn: state === 'hidden' ? null : at(m.submissionDeadline), claim: claim,
+      art: c.art || '', contribution: c.medium || '',
+      availability: s === 'open' ? 'Open for submissions' : s === 'in_review' ? 'Closed, under review' : s === 'completed' || s === 'archived' ? 'Finished'
+        : s === 'cancelled' ? 'Cancelled' : canRegister(c, now) ? 'Sign-ups open' : 'Sign-ups not open yet',
+      planned: planned || !!win, when: when, runs: runs, signup: signup ? pre + signup : 'To be announced',
+      opensShort: runs ? day(m.campaignStart, true) : '',
+      places: places === null ? '' : pre + places + ' volunteers', target: state === 'hidden' ? '' : c.target || '',
       slug: c.slug, title: c.title, excerpt: c.excerpt, idea: !!c.idea, candidate: !!c.candidate,
       status: s, statusLabel: LABEL[s], statusCls: CLS[s], group: GROUP[s], isOpen: s === 'open',
       programme: (PROGRAMMES[c.programme] || {}).name || '', studios: studios, studioTags: c.studioTags || [],
       studioText: studios.join(' · '), mode: c.mode, effort: c.estimatedEffort || 'Set out in the brief',
       formats: (c.allowedFormats || []).join(', ') || 'Set in the brief',
       deadline: deadline, deadlineLocal: c.closesAt ? local(c.closesAt) : '',
-      opens: c.startsAt ? fmt(c.startsAt, c.timezone) : 'To be announced', timezone: c.timezone,
+      opens: opens, timezone: c.timezone,
       href: href(c.slug), partnerStatus: c.partnerStatus || 'To be announced',
       submitUrl: s === 'open' ? formUrl('submission', c) : '',
       registerUrl: canRegister(c, now) ? formUrl('registration', c) : '',
-      hoursUrl: (s === 'open' || s === 'in_review' || s === 'completed') && (c.approvals || {}).reviewer ? formUrl('hours', c) : '',
+      hoursUrl: c.outcomesIssued !== false && (s === 'open' || s === 'in_review' || s === 'completed') && (c.approvals || {}).reviewer ? formUrl('hours', c) : '',
       id: c.id, featured: c.featured || 0, art: c.art || '', medium: c.medium || '', cardText: c.cardText || c.excerpt, effortShort: c.effortShort || c.estimatedEffort || 'Set out in the brief',
       interestMail: mail('Campaign interest: ' + c.title, INTEREST_BODY)
     };
@@ -308,8 +375,108 @@
   // Campaigns that use a studio. The home page, Studios page and interest picker all count from this.
   function studioCampaigns(id) { return CAMPAIGNS.filter(function (c) { return c.status !== 'archived' && (c.studioTags || []).indexOf(id) > -1; }); }
 
+  // ---- Events. Only real events. status: 'upcoming' (confirmed), 'tentative' or 'completed'.
+  var EVENTS = [
+    { id: 'letters-little-blooms', status: 'upcoming', title: 'Letters & Little Blooms',
+      date: '', dateText: 'Date to be announced',
+      summary: 'An intergenerational workshop: handwritten letters, miniature crafts and shared conversations with seniors.',
+      description: 'An intergenerational creative workshop bringing young volunteers and seniors together through handwritten letters, miniature crafts and shared conversations. The date and venue will be announced here, with how to sign up.',
+      venue: 'A community partner\u2019s space (to be announced)', duration: 'About 3 hours',
+      audience: 'Young volunteers and senior participants (10\u201312 volunteers, 10\u201315 seniors)',
+      access: 'Announced with the date, including language, step-free access, seating and supervision, before sign-ups open.',
+      regUrl: '', page: '/event/', milestones: {}, approvals: {}, capacity: {} }
+  ];
+
+  // ---- 2027 planning schedule, attached to the records above. Times are Singapore time.
+  // Opening 09:00, deadlines 23:59, confirmations, onboarding and outcomes by 18:00.
+  function plan(open, close, confirm, onboard, start, end, rev1, rev2, outcome, claimEnd, ver1, ver2, extra) {
+    var at = function (d, t) { return d + 'T' + t + ':00+08:00'; };
+    var m = {
+      registrationOpens: at(open, '09:00'), registrationCloses: at(close, '23:59'),
+      volunteerConfirmation: at(confirm, '18:00'), onboarding: at(onboard, '18:00'),
+      campaignStart: at(start, '09:00'), submissionDeadline: at(end, '23:59'),
+      review: { start: rev1, end: rev2 }, outcomeNotification: at(outcome, '18:00'),
+      hoursClaimOpens: outcome, hoursClaimCloses: at(claimEnd, '23:59'),
+      hoursVerification: { start: ver1, end: ver2 }
+    };
+    for (var k in extra) m[k] = extra[k];
+    return m;
+  }
+  var SCHEDULE_2027 = {
+    'c-2027-001': { places: 15, target: 'Up to 30 letters', durationNote: 'About two weeks.',
+      milestones: plan('2027-01-04', '2027-01-08', '2027-01-09', '2027-01-10', '2027-01-11', '2027-01-24', '2027-01-25', '2027-01-29', '2027-01-30', '2027-02-03', '2027-02-04', '2027-02-05',
+        { recapPublished: '2027-02-09', recognitionAvailable: '2027-02-09' }) },
+    'c-2027-002': { places: 15, target: 'Up to 30 bookmark designs', durationNote: 'About two weeks.',
+      milestones: plan('2027-02-09', '2027-02-12', '2027-02-13', '2027-02-14', '2027-02-15', '2027-02-28', '2027-03-01', '2027-03-05', '2027-03-06', '2027-03-12', '2027-03-13', '2027-03-14',
+        { recapPublished: '2027-03-15', recognitionAvailable: '2027-03-15' }) },
+    'c-2027-010': { places: 14, target: '28 original illustrated kindness prompts', durationNote: 'About two weeks.',
+      milestones: plan('2027-03-08', '2027-03-12', '2027-03-13', '2027-03-14', '2027-03-15', '2027-03-29', '2027-03-30', '2027-04-04', '2027-04-05', '2027-04-11', '2027-04-12', '2027-04-14',
+        { resourceRelease: '2027-04-15' }) }
+  };
+  CAMPAIGNS.forEach(function (c) {
+    var p = SCHEDULE_2027[c.id];
+    if (!p) return;
+    c.schedule = 'planning'; c.milestones = p.milestones; c.capacity = { approved: p.places };
+    c.target = p.target; c.durationNote = p.durationNote;
+    c.reviewIncludesRevisions = true; c.outcomesIssued = false; // true once outcome notifications are sent
+  });
+
+  // Later 2027 windows: month only, planning stage, reviewed each quarter. Not campaign records yet.
+  var WINDOWS = [
+    { id: 'w-2027-03', from: '2027-03', to: '2027-03', title: 'The Sunshine Letters Project', output: 'Cheerful illustrated cards' },
+    { id: 'w-2027-04', from: '2027-04', to: '2027-04', title: 'Little Letters to Earth', output: 'Environmental awareness artwork' },
+    { id: 'w-2027-05', from: '2027-05', to: '2027-05', title: 'Little Things in Bloom', output: 'Printable floral craft templates' },
+    { id: 'w-2027-06', from: '2027-06', to: '2027-06', title: 'The Little Storybook', output: 'Collaborative illustrated mini-book' },
+    { id: 'w-2027-07', from: '2027-07', to: '2027-07', title: 'Postcards Across Generations', output: 'Intergenerational postcards', campaignId: 'c-2027-004' },
+    { id: 'w-2027-08', from: '2027-08', to: '2027-08', title: 'The Little Activity Book', output: 'Puzzles, colouring pages and creative resources' },
+    { id: 'w-2027-09', from: '2027-09', to: '2027-09', title: 'Letters of Hope', output: 'Encouragement cards' },
+    { id: 'w-2027-10', from: '2027-10', to: '2027-10', title: 'Colours of Kindness', output: 'Community illustration collection' },
+    { id: 'w-2027-11', from: '2027-11', to: '2027-12', title: 'A Little Season of Giving', output: 'Year-end cards and handmade creations' }
+  ];
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function windowText(w) {
+    var a = MONTH_NAMES[Number(w.from.slice(5)) - 1], b = MONTH_NAMES[Number(w.to.slice(5)) - 1];
+    return (a === b ? a : a + ' to ' + b) + ' ' + w.to.slice(0, 4);
+  }
+
+  // Planning dates show on the design canvas, local checks and preview deployments, not on the live domain.
+  function planningVisible() {
+    var host = (typeof location !== 'undefined' && location.hostname) || '';
+    return !/(^|\.)thelittlelettersclub(sg)?\.(org|com)$/i.test(host);
+  }
+  // 'confirmed' (founder approved), 'planned' (proposal, preview only) or 'hidden'.
+  function scheduleState(r) {
+    var a = r.approvals || {};
+    if (a.founder && a.dates) return 'confirmed';
+    return r.schedule === 'planning' && planningVisible() ? 'planned' : 'hidden';
+  }
+
+  // Calendar defaults. startsAt / closesAt come from the milestone dates, but only once they are confirmed:
+  // a planning date must never open, close or move a campaign's status.
+  CAMPAIGNS.forEach(function (c) {
+    var m = c.milestones = c.milestones || {};
+    c.capacity = c.capacity || {};
+    var whole = function (v, t) { return v.length === 10 ? v + t + '+08:00' : v; };
+    var firm = c.approvals.founder && c.approvals.dates;
+    if (m.campaignStart) { if (firm) c.startsAt = whole(m.campaignStart, 'T00:00:00'); } else if (c.startsAt) m.campaignStart = c.startsAt;
+    if (m.submissionDeadline) { if (firm) c.closesAt = whole(m.submissionDeadline, 'T23:59:59'); } else if (c.closesAt) m.submissionDeadline = c.closesAt;
+    if (m.submissionDeadline && !m.campaignEnd) m.campaignEnd = m.submissionDeadline;
+  });
+
+  // ---- Chapters. status: home (active) or forming. Listing a chapter does not imply reach or impact there. ----
+  var CHAPTERS = [
+    { id: 'singapore', slug: 'singapore', country: 'Singapore', countryCode: 'SG', flag: '🇸🇬', status: 'home', statusLabel: 'STATUS · ACTIVE · HOME CHAPTER', tagline: 'Where TLLC began.', href: '/about/', cta: 'Explore Singapore →' },
+    { id: 'india', slug: 'india', country: 'India', countryCode: 'IN', flag: '🇮🇳', status: 'forming', statusLabel: 'STATUS · FORMING', tagline: 'A new community of Little Creators is beginning to take shape.', href: '/india/', cta: 'Follow Chapter One →' }
+  ];
+
   window.TLLC_DATA = {
-    studioCampaigns: studioCampaigns,
+    CHAPTERS: CHAPTERS,
+    EVENTS: EVENTS,
+    WINDOWS: WINDOWS,
+    windowText: windowText,
+    planningVisible: planningVisible,
+    scheduleState: scheduleState,
+    studioCampaigns: studioCampaigns, saved: saved, toggleSaved: toggleSaved,
     OFFICE_EMAIL: OFFICE_EMAIL, STUDIOS: STUDIOS, PROGRAMMES: PROGRAMMES, CAMPAIGNS: CAMPAIGNS, IDEAS: IDEAS,
     STATUS_LABEL: LABEL, FORMS: FORMS, formUrl: formUrl, effective: effective, canOpen: canOpen, canRegister: canRegister, view: view, href: href, mail: mail, fmt: fmt,
     INTEREST_BODY: INTEREST_BODY,
