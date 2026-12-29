@@ -125,7 +125,15 @@ function signInError(e) {
   const url = String((e && e.response && e.response.config && e.response.config.url) || (e && e.config && e.config.url) || '');
   const step = url.includes('iamcredentials') ? 'impersonate' : 'sts';
   const code = /Error code (\w+)/.exec((e && e.message) || '');
-  return new Error([step, e && e.response && e.response.status, code && code[1]].filter(Boolean).join('_'));
+  const err = new Error([step, e && e.response && e.response.status, code && code[1]].filter(Boolean).join('_'));
+  // Google's explanation of a refused exchange, for the preview check. It does not contain the token.
+  err.detail = step === 'sts' && code ? String(e.message).slice(0, 300) : '';
+  return err;
+}
+
+// The public identifiers inside Vercel's token (who issued it, for whom, about what). Never the token itself.
+function tokenClaims(jwt) {
+  try { const p = JSON.parse(Buffer.from(String(jwt).split('.')[1], 'base64url').toString()); return { iss: p.iss, aud: p.aud, sub: p.sub }; } catch (e) { return {}; }
 }
 
 async function accessToken(c) {
@@ -170,4 +178,4 @@ async function update(c, row, values) {
   if (d.updatedRows !== 1) throw new Error('update_unconfirmed');
 }
 
-module.exports = { HEADERS, json, accept, limited, cleanEmail, sgt, config, readRegister, suppressed, matching, append, update };
+module.exports = { HEADERS, tokenClaims, json, accept, limited, cleanEmail, sgt, config, readRegister, suppressed, matching, append, update };

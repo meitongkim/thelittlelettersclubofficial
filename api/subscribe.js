@@ -49,7 +49,7 @@ async function check(req, res) {
     return n.json(res, 200, { check: 'ok' });
   } catch (e) {
     const code = /^\w+$/.test((e && e.message) || '') ? e.message : 'failed';
-    console.error('sheet check failed', code);
+    console.error('sheet check failed', code, (e && e.detail) || '', JSON.stringify(n.tokenClaims(c.oidc)));
     return n.json(res, 502, { check: code });
   }
 }
