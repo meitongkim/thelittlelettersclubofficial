@@ -20,8 +20,9 @@ Errors: 400 `invalid_email` / `consent_required` / `bad_request`, 403 `forbidden
 
 ## Keyless sign-in (Vercel OIDC → Google Workload Identity Federation)
 No service account key exists or is needed. Vercel signs a token for each function request
-(header `x-vercel-oidc-token`); the function swaps it at Google's Security Token Service and borrows the
-collector account for 15 minutes, Sheets scope only. Docs: https://vercel.com/docs/oidc/gcp
+(header `x-vercel-oidc-token`). `@vercel/oidc` reads it and `google-auth-library` swaps it at Google's Security
+Token Service, then borrows the collector account for 15 minutes with the Sheets read/write scope only.
+Docs: https://vercel.com/docs/oidc/gcp
 
 | Setting | Value |
 |---|---|
@@ -32,7 +33,7 @@ collector account for 15 minutes, Sheets scope only. Docs: https://vercel.com/do
 | Allowed audience | `https://vercel.com/meitongkims-projects` |
 | Attribute mapping | `google.subject` = `assertion.sub` |
 | Attribute condition | `assertion.owner_id == "team_5ZFC9UM1uZHfRT2cIiYiHj3E" && assertion.project_id == "prj_Evup3ZaqgPlaKLuUKFVcf3lxewme" && assertion.environment == "preview"` |
-| Principal (role: Workload Identity User, on the collector account only) | `principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/vercel-tllc/subject/owner:meitongkims-projects:project:thelittlelettersclubofficial:environment:preview` |
+| Principal (role: Workload Identity User, on the collector account only) | `principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/tllc-vercel/subject/owner:meitongkims-projects:project:thelittlelettersclubofficial:environment:preview` |
 
 APIs to enable: IAM Service Account Credentials, Security Token Service, Google Sheets.
 
@@ -43,10 +44,11 @@ prefer a separate account for Production.
 ## Environment variables (Vercel; none of these is a password or key)
 | Name | Value |
 |---|---|
+| `GCP_PROJECT_ID` | the Google Cloud project ID (`tllc-newsletter-system`) |
 | `GCP_PROJECT_NUMBER` | the Google Cloud project number |
 | `GCP_SERVICE_ACCOUNT_EMAIL` | the collector account's email |
-| `GCP_WORKLOAD_IDENTITY_POOL_ID` | `vercel-tllc` |
-| `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID` | `vercel` |
+| `GCP_WORKLOAD_IDENTITY_POOL_ID` | `tllc-vercel` |
+| `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID` | `tllc-vercel` |
 | `NEWSLETTER_SHEET_ID` | the ID in the sheet's address, between `/d/` and `/edit` (keep private) |
 | `NEWSLETTER_OPEN` | `true` to accept sign-ups; anything else keeps the list closed |
 | `ALLOWED_ORIGINS` | optional extra origins, comma-separated (the site's own host is always allowed) |
@@ -87,7 +89,13 @@ Reply yes to confirm." When they reply yes, set `Active`. No reply: leave it `Pe
 5. Add the sent edition to `newsletter.js` (no subscriber details) so it appears in the archive.
 
 ## Tests
-`node --test test/newsletter.test.js` (Google is faked; nothing real is touched).
+`npm test` (Google is faked; nothing real is touched).
+
+## Real test on the preview
+After any variable change, redeploy the preview. `GET /api/subscribe` should answer `{"open":true}`; that only shows
+the settings are present. Sign up with a made-up address on `/newsletter/` to prove Google accepts the sign-in.
+A failure is logged in Vercel as `sts_…` (provider, audience or condition), `impersonate_403` (the Workload
+Identity User role), `sheets_403` (the sheet is not shared with the collector account) or `sheet_headers`.
 
 ## Fallback
 If you prefer the F01 Google Form first: put its responder link in `GOOGLE_FORM_URL` (Postcard component) and the F02

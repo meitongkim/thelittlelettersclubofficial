@@ -1,38 +1,51 @@
-// Run: node --test test/   Google is faked in memory, so nothing real is read or written.
+// Run: npm test   Google is faked in memory, so nothing real is read or written.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
 const { Readable } = require('stream');
+const { AsyncLocalStorage } = require('async_hooks');
 
-const OIDC = 'vercel.oidc.token';
+// Vercel makes each request's headers available to @vercel/oidc through this context.
+const context = new AsyncLocalStorage();
+globalThis[Symbol.for('@vercel/request-context')] = { get: () => context.getStore() || {} };
+
+// An unsigned stand-in shaped like Vercel's token, with an expiry an hour away.
+// Send the Google library's requests to the fake below.
+const { Gaxios } = require('gaxios');
+const send = Gaxios.prototype.request;
+Gaxios.prototype.request = function (options) { return send.call(this, { ...options, fetchImplementation: (url, init) => global.fetch(url, init) }); };
+
+const OIDC = ['{"alg":"none"}', JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }), 'x'].map((p) => Buffer.from(p).toString('base64url')).join('.');
 const lib = require('../api/_lib/newsletter');
-let rows, fail, calls, blocklist;
+let rows, fail, calls, blocklist, expiresIn = 0;
 function reset(env) {
   rows = [lib.HEADERS.slice()]; fail = ''; calls = []; blocklist = [['Email']];
-  Object.assign(process.env, { NEWSLETTER_OPEN: 'true', GCP_SERVICE_ACCOUNT_EMAIL: 'svc@example.iam.gserviceaccount.com', GCP_PROJECT_NUMBER: '123',
+  Object.assign(process.env, { NEWSLETTER_OPEN: 'true', GCP_SERVICE_ACCOUNT_EMAIL: 'svc@example.iam.gserviceaccount.com', GCP_PROJECT_ID: 'example', GCP_PROJECT_NUMBER: '123',
     GCP_WORKLOAD_IDENTITY_POOL_ID: 'vercel', GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID: 'vercel', NEWSLETTER_SHEET_ID: 'TEST', ALLOWED_ORIGINS: '' }, env);
 }
-global.fetch = async (url, o = {}) => {
-  calls.push((o.method || 'GET') + ' ' + url);
-  const ok = (b) => ({ ok: true, status: 200, json: async () => b });
+global.fetch = async (input, o = {}) => {
+  const url = String(input), method = (o.method || 'GET').toUpperCase(), auth = new Headers(o.headers).get('authorization');
+  calls.push(method + ' ' + url);
+  const reply = (status, b) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
   if (url.startsWith('https://sts.googleapis.com/')) {
-    const b = JSON.parse(o.body);
-    assert.deepStrictEqual([b.subjectToken, b.audience], [OIDC, '//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/vercel/providers/vercel']);
-    return fail === 'sts' ? { ok: false, status: 403 } : ok({ access_token: 'federated', expires_in: 3600 });
+    const b = Object.fromEntries(new URLSearchParams(String(o.body)));
+    assert.deepStrictEqual([b.subject_token, b.audience], [OIDC, '//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/vercel/providers/vercel']);
+    return fail === 'sts' ? reply(403, { error: 'unauthorized_client', error_description: 'rejected' })
+      : reply(200, { access_token: 'federated', expires_in: 3600, token_type: 'Bearer', issued_token_type: 'urn:ietf:params:oauth:token-type:access_token' });
   }
   if (url.startsWith('https://iamcredentials.googleapis.com/')) {
-    assert.strictEqual(o.headers.Authorization, 'Bearer federated');
+    assert.strictEqual(auth, 'Bearer federated');
     assert.deepStrictEqual(JSON.parse(o.body), { scope: ['https://www.googleapis.com/auth/spreadsheets'], lifetime: '900s' });
     // already expired, so every request signs in again and the checks above run each time
-    return fail === 'impersonate' ? { ok: false, status: 403 } : ok({ accessToken: 'short', expireTime: new Date().toISOString() });
+    return fail === 'impersonate' ? reply(403, { error: { code: 403 } }) : reply(200, { accessToken: 'short', expireTime: new Date(Date.now() + expiresIn).toISOString() });
   }
-  assert.strictEqual(o.headers.Authorization, 'Bearer short');
-  if (fail === o.method) return { ok: false, status: 500, json: async () => ({}) };
-  if (o.method === 'GET') return ok({ values: (decodeURIComponent(url).includes('Suppression List') ? blocklist : rows).map((r) => r.slice()) });
+  assert.strictEqual(auth, 'Bearer short');
+  if (fail === method) return reply(500, {});
+  if (method === 'GET') return reply(200, { values: (decodeURIComponent(url).includes('Suppression List') ? blocklist : rows).map((r) => r.slice()) });
   assert.match(url, /valueInputOption=RAW/);
   const v = JSON.parse(o.body).values[0];
-  if (o.method === 'POST') { rows.push(v); return ok({ updates: { updatedRows: 1 } }); }
-  const n = Number(decodeURIComponent(url).match(/!A(\d+):/)[1]); rows[n - 1] = v; return ok({ updatedRows: 1 });
+  if (method === 'POST') { rows.push(v); return reply(200, { updates: { updatedRows: 1 } }); }
+  const n = Number(decodeURIComponent(url).match(/!A(\d+):/)[1]); rows[n - 1] = v; return reply(200, { updatedRows: 1 });
 };
 const subscribe = require('../api/subscribe');
 const unsubscribe = require('../api/unsubscribe');
@@ -43,13 +56,13 @@ async function call(handler, body, { method = 'POST', origin = 'https://site.tes
   Object.assign(req, { method, headers: { host: 'site.test', origin, 'content-type': type, 'x-forwarded-for': from || '10.0.' + (++ip) + '.1', ...(oidc ? { 'x-vercel-oidc-token': oidc } : {}) } });
   let out = '';
   const res = { setHeader() {}, end(s) { out = s; } };
-  await handler(req, res);
+  await context.run({ headers: req.headers }, () => handler(req, res));
   return { status: res.statusCode, ...JSON.parse(out) };
 }
 const good = (email, more) => ({ email, consent: true, consentVersion: 'little-notes-v1', source: 'home', website: '', ...more });
 
 test('closed unless NEWSLETTER_OPEN is true and keyless sign-in is configured', async () => {
-  for (const env of [{ NEWSLETTER_OPEN: 'false' }, { GCP_PROJECT_NUMBER: '' }, { GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID: '' }, { NEWSLETTER_SHEET_ID: '' }]) {
+  for (const env of [{ NEWSLETTER_OPEN: 'false' }, { GCP_PROJECT_NUMBER: '' }, { GCP_PROJECT_ID: '' }, { GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID: '' }, { NEWSLETTER_SHEET_ID: '' }]) {
     reset(env);
     assert.strictEqual((await call(subscribe, undefined, { method: 'GET' })).open, false);
     const r = await call(subscribe, good('a@example.com'));
@@ -138,4 +151,21 @@ test('rate limit', async () => {
   const statuses = [];
   for (let i = 0; i < 7; i++) statuses.push((await call(subscribe, good('r' + i + '@example.com'), { from: '9.9.9.9' })).status);
   assert.deepStrictEqual(statuses, [200, 200, 200, 200, 200, 429, 429]);
+});
+test('the short-lived token is reused until it nears expiry', async () => {
+  reset({ GCP_WORKLOAD_IDENTITY_POOL_ID: 'vercel', GCP_SERVICE_ACCOUNT_EMAIL: 'other@example.iam.gserviceaccount.com' });
+  expiresIn = 15 * 60e3;
+  try {
+    for (const e of ['m', 'n']) assert.strictEqual((await call(subscribe, good(e + '@example.com'))).status, 200);
+    assert.strictEqual(calls.filter((c) => c.includes('sts.googleapis.com')).length, 1);
+    assert.strictEqual(calls.filter((c) => c.includes('iamcredentials')).length, 1);
+  } finally { expiresIn = 0; }
+});
+test('a refused sign-in logs a short code, never the token or address', async () => {
+  const lines = [], real = console.error;
+  console.error = (...a) => lines.push(a.join(' '));
+  try {
+    for (const step of ['sts', 'impersonate']) { reset(); fail = step; await call(subscribe, good('o@example.com')); }
+  } finally { console.error = real; }
+  assert.deepStrictEqual(lines, ['subscribe failed sts_403_unauthorized_client', 'subscribe failed impersonate_403']);
 });

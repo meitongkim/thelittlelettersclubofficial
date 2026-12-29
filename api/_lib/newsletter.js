@@ -5,6 +5,8 @@
 // IP address is stored.
 'use strict';
 const crypto = require('crypto');
+const { getVercelOidcToken } = require('@vercel/oidc');
+const { IdentityPoolClient } = require('google-auth-library');
 
 const TAB = 'Subscribers';
 const SUPPRESS_TAB = 'Suppression List';
@@ -77,38 +79,50 @@ function sgt(date) { return new Date((date || new Date()).getTime() + 8 * 3600e3
 // ---- Google Sheets, with keyless sign-in ----
 // Docs: https://vercel.com/docs/oidc/gcp
 // Vercel puts a signed token for this deployment on each function request. Google only accepts it when the
-// Workload Identity provider's condition matches this team, project and environment.
+// Workload Identity provider's condition matches. @vercel/oidc reads the token; google-auth-library swaps it
+// for a federated token and then borrows the collector account for 15 minutes, with access to Sheets only.
 function config(req) {
   const e = process.env;
-  const c = { sheet: e.NEWSLETTER_SHEET_ID, email: e.GCP_SERVICE_ACCOUNT_EMAIL, number: e.GCP_PROJECT_NUMBER,
+  const c = { sheet: e.NEWSLETTER_SHEET_ID, project: e.GCP_PROJECT_ID, number: e.GCP_PROJECT_NUMBER, email: e.GCP_SERVICE_ACCOUNT_EMAIL,
     pool: e.GCP_WORKLOAD_IDENTITY_POOL_ID, provider: e.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID,
     oidc: (req && req.headers['x-vercel-oidc-token']) || '' };
   return Object.values(c).every(Boolean) ? c : null;
 }
 
-async function post(url, body, bearer, label) {
-  const headers = { 'Content-Type': 'application/json' };
-  if (bearer) headers.Authorization = 'Bearer ' + bearer;
-  const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(label + '_' + r.status);
-  return r.json();
-}
-
-// 1) swap the Vercel token for a federated token, 2) use it to borrow the collector account for 15 minutes,
-// with access to Sheets only. The result is held in memory and replaced before it expires.
-let token = null;
-async function accessToken(c) {
+// One client per configuration. The library holds the short-lived token in memory and replaces it before it expires.
+const clients = new Map();
+function googleClient(c) {
   const audience = '//iam.googleapis.com/projects/' + c.number + '/locations/global/workloadIdentityPools/' + c.pool + '/providers/' + c.provider;
   const key = audience + '|' + c.email;
-  if (token && token.key === key && token.exp - 60000 > Date.now()) return token.value;
-  const fed = await post('https://sts.googleapis.com/v1/token', {
-    grantType: 'urn:ietf:params:oauth:grant-type:token-exchange', audience,
-    scope: 'https://www.googleapis.com/auth/cloud-platform', requestedTokenType: 'urn:ietf:params:oauth:token-type:access_token',
-    subjectTokenType: 'urn:ietf:params:oauth:token-type:jwt', subjectToken: c.oidc }, '', 'sts');
-  const d = await post('https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/' + encodeURIComponent(c.email) + ':generateAccessToken',
-    { scope: ['https://www.googleapis.com/auth/spreadsheets'], lifetime: '900s' }, fed.access_token, 'impersonate');
-  token = { key, value: d.accessToken, exp: Date.parse(d.expireTime) };
-  return token.value;
+  if (!clients.has(key)) {
+    clients.set(key, new IdentityPoolClient({
+      type: 'external_account',
+      audience,
+      subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+      token_url: 'https://sts.googleapis.com/v1/token',
+      service_account_impersonation_url: 'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/' + encodeURIComponent(c.email) + ':generateAccessToken',
+      service_account_impersonation: { token_lifetime_seconds: 900 },
+      subject_token_supplier: { getSubjectToken: () => getVercelOidcToken() },
+      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+    }));
+  }
+  return clients.get(key);
+}
+
+// Errors are reduced to a step, a status and Google's short error code. Tokens and responses are never logged.
+function signInError(e) {
+  const url = String((e && e.response && e.response.config && e.response.config.url) || (e && e.config && e.config.url) || '');
+  const step = url.includes('iamcredentials') ? 'impersonate' : 'sts';
+  const code = /Error code (\w+)/.exec((e && e.message) || '');
+  return new Error([step, e && e.response && e.response.status, code && code[1]].filter(Boolean).join('_'));
+}
+
+async function accessToken(c) {
+  try {
+    const { token } = await googleClient(c).getAccessToken();
+    if (!token) throw new Error('empty');
+    return token;
+  } catch (e) { throw signInError(e); }
 }
 
 async function sheets(c, method, range, query, values) {
