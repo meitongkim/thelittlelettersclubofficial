@@ -227,7 +227,7 @@
       'Please do not send ID numbers, your date of birth or home address.'
     ].join('\n'),
     // 30-second explainer. Set YOUTUBE_ID only after the video is published.
-    VIDEO: { youtubeId: '', title: 'The Little Letters Club in 30 seconds',
-      transcript: 'What if a little creativity could make someone\u2019s day? At The Little Letters Club, we bring people together through art, handwritten letters and small acts of kindness. Wherever you are in the world, you can create cards, bookmarks, illustrations, posters and creative resources for our community projects. Choose a campaign, create something meaningful and submit your work. Little creations. Lasting connections. Join us at The Little Letters Club.' }
+    VIDEO: { youtubeId: '', title: 'The Little Letters Club in 15 seconds',
+      transcript: 'A 15-second animated introduction, with no spoken words on screen. A pink envelope sealed with a heart rests among spring blossoms. A craft table fills with handmade cards, bookmarks, washi tape and a letter. A scrapbook opens on illustrations, bookmarks and little notes. Letters travel around the globe along a dotted path. Cards, photos and bookmarks gather into an envelope, and it closes again with its heart seal: little creations, lasting connections.' }
   };
 })();
