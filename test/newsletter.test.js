@@ -7,9 +7,9 @@ const { Readable } = require('stream');
 
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 const lib = require('../api/_lib/newsletter');
-let rows, fail, calls;
+let rows, fail, calls, blocklist;
 function reset(env) {
-  rows = [lib.HEADERS.slice()]; fail = ''; calls = [];
+  rows = [lib.HEADERS.slice()]; fail = ''; calls = []; blocklist = [['Email']];
   Object.assign(process.env, { NEWSLETTER_OPEN: 'true', GOOGLE_SERVICE_ACCOUNT_EMAIL: 'svc@example.iam.gserviceaccount.com',
     GOOGLE_PRIVATE_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }).replace(/\n/g, '\\n'), NEWSLETTER_SHEET_ID: 'TEST', ALLOWED_ORIGINS: '' }, env);
 }
@@ -22,7 +22,7 @@ global.fetch = async (url, o = {}) => {
     return ok({ access_token: 't', expires_in: 3600 });
   }
   if (fail === o.method) return { ok: false, status: 500, json: async () => ({}) };
-  if (o.method === 'GET') return ok({ values: rows.map((r) => r.slice()) });
+  if (o.method === 'GET') return ok({ values: (decodeURIComponent(url).includes('Suppression List') ? blocklist : rows).map((r) => r.slice()) });
   assert.match(url, /valueInputOption=RAW/);
   const v = JSON.parse(o.body).values[0];
   if (o.method === 'POST') { rows.push(v); return ok({ updates: { updatedRows: 1 } }); }
@@ -67,7 +67,7 @@ test('stores one row with consent details, and no duplicate', async () => {
   assert.strictEqual(rows.length, 2);
   assert.match(rows[1][0], /^LN-[0-9a-f]{10}$/);
   assert.deepStrictEqual(rows[1].slice(1, 3), ['ana@example.com', 'Ana']);
-  assert.deepStrictEqual([rows[1][4], rows[1][5], rows[1][6], rows[1][8]], ['home', 'Yes', 'little-notes-v1', 'Active']);
+  assert.deepStrictEqual([rows[1][4], rows[1][5], rows[1][6], rows[1][8]], ['home', 'Yes', 'little-notes-v1', 'Pending']);
   assert.match(rows[1][3], /\+08:00$/);
   assert.strictEqual((await call(subscribe, good('ana@example.com'))).stored, true);
   assert.strictEqual(rows.length, 2);
@@ -98,14 +98,22 @@ test('unsubscribe marks every matching row; same answer for unknown addresses', 
   reset(); rows.push(row('f@example.com', 'Active')); fail = 'PUT';
   assert.strictEqual((await call(unsubscribe, { email: 'f@example.com' })).ok, false);
 });
-test('signing up again reactivates with fresh consent; suppressed stays blocked', async () => {
+test('rejoining waits for confirmation; suppressed is never reactivated; answers reveal nothing', async () => {
   reset();
-  rows.push(['id', 'g@example.com', '', '', 'home', 'Yes', 'little-notes-v1', '', 'Unsubscribed', '2027-01-01T10:00:00+08:00', '', ''],
-    ['id', 'h@example.com', '', '', 'home', 'Yes', 'little-notes-v1', '', 'Suppressed', '', '', '']);
-  assert.strictEqual((await call(subscribe, good('g@example.com'))).stored, true);
-  assert.strictEqual(rows[1][8], 'Active'); assert.match(rows[1][11], /after leaving 2027-01-01/);
-  const r = await call(subscribe, good('h@example.com'));
-  assert.deepStrictEqual([r.status, r.code, rows[2][8]], [409, 'contact_us', 'Suppressed']);
+  const row = (e, s, left) => ['id', e, 'Kim', '', 'home', 'Yes', 'little-notes-v1', '', s, left || '', '', ''];
+  rows.push(row('g@example.com', 'Unsubscribed', '2027-01-01T10:00:00+08:00'), row('h@example.com', 'Suppressed'), row('i@example.com', 'Active'), row('j@example.com', 'Unsubscribed'));
+  blocklist.push(['J@example.com'], ['k@example.com']);
+  const answers = [];
+  for (const e of ['g', 'h', 'i', 'j', 'k', 'new']) answers.push(await call(subscribe, good(e + '@example.com', { firstName: 'Else' })));
+  for (const r of answers) assert.deepStrictEqual(r, { status: 200, ok: true, stored: true });
+  assert.deepStrictEqual(rows.slice(1).map((r) => r[8]), ['Pending', 'Suppressed', 'Active', 'Unsubscribed', 'Suppressed', 'Pending']);
+  assert.match(rows[1][11], /after leaving 2027-01-01/);
+  assert.strictEqual(rows[3][2], 'Kim', 'a stranger cannot rename an existing subscriber');
+});
+test('fails closed if the suppression tab cannot be read', async () => {
+  reset(); const real = global.fetch;
+  global.fetch = async (url, o) => (decodeURIComponent(url).includes('Suppression List') ? { ok: false, status: 400 } : real(url, o));
+  try { assert.strictEqual((await call(subscribe, good('l@example.com'))).status, 502); assert.strictEqual(rows.length, 1); } finally { global.fetch = real; }
 });
 test('rate limit', async () => {
   reset();

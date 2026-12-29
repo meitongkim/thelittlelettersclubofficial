@@ -6,6 +6,7 @@
 const crypto = require('crypto');
 
 const TAB = 'Subscribers';
+const SUPPRESS_TAB = 'Suppression List';
 const HEADERS = ['Subscriber ID', 'Email (private)', 'First Name (optional)', 'Subscribed At (SGT)', 'Source', 'Consent Given',
   'Consent Version', 'Consent At (SGT)', 'Status', 'Unsubscribed At (SGT)', 'Last Sent At (SGT)', 'Notes (internal)'];
 const EMAIL_RE = /^[^\s@=+\-"'<>(),;:][^\s@"'<>(),;:]*@[^\s@"'<>(),;:]+\.[^\s@"'<>(),;:]{2,}$/;
@@ -112,6 +113,11 @@ async function readRegister(c) {
   if (HEADERS.some((h, i) => head[i] !== h)) throw new Error('sheet_headers');
   return rows.slice(1).map((v, i) => ({ row: i + 2, values: HEADERS.map((h, j) => v[j] || '') }));
 }
+// Any cell on the suppression tab that equals the address blocks it. A missing tab is an error, so sign-ups fail closed.
+async function suppressed(c, email) {
+  const d = await sheets(c, 'GET', "'" + SUPPRESS_TAB + "'!A:Z", '', null);
+  return (d.values || []).some((row) => row.some((cell) => String(cell).trim().toLowerCase() === email));
+}
 const matching = (rows, email) => rows.filter((r) => r.values[1].trim().toLowerCase() === email);
 
 // RAW input: text is stored as typed and never run as a formula.
@@ -124,4 +130,4 @@ async function update(c, row, values) {
   if (d.updatedRows !== 1) throw new Error('update_unconfirmed');
 }
 
-module.exports = { HEADERS, json, accept, limited, cleanEmail, sgt, config, readRegister, matching, append, update };
+module.exports = { HEADERS, json, accept, limited, cleanEmail, sgt, config, readRegister, suppressed, matching, append, update };

@@ -11,11 +11,11 @@ The older Supabase version of the endpoint was never switched on and has been re
 | Request | Answer |
 |---|---|
 | `GET /api/subscribe` | `{ "open": true/false }` |
-| `POST /api/subscribe` | `{ "ok": true, "stored": true }` only after Google confirms the row |
+| `POST /api/subscribe` | `{ "ok": true, "stored": true }` only after Google confirms a write; the same for every address |
 | `GET /api/unsubscribe` | `{ "ready": true/false }` |
 | `POST /api/unsubscribe` | `{ "ok": true }`, the same whether or not the address was listed |
 
-Errors: 400 `invalid_email` / `consent_required` / `bad_request`, 403 `forbidden_origin`, 409 `stale_form` / `contact_us`,
+Errors: 400 `invalid_email` / `consent_required` / `bad_request`, 403 `forbidden_origin`, 409 `stale_form`,
 429 `rate_limited`, 502 `store_failed`, 503 `not_configured`.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables; names only here)
@@ -33,20 +33,26 @@ Use **different values for Preview and Production**: Preview points at a copy of
 Subscriber ID · Email (private) · First Name (optional) · Subscribed At (SGT) · Source · Consent Given ·
 Consent Version · Consent At (SGT) · Status · Unsubscribed At (SGT) · Last Sent At (SGT) · Notes (internal)
 
-* Status: `Active`, `Unsubscribed`, `Suppressed` (blocks re-subscribing), `Pending` (manual use).
+* Status: `Pending` (every new or rejoining sign-up), `Active` (set by hand after the person confirms), `Unsubscribed`, `Suppressed`.
+* A tab named `Suppression List` must exist. Any cell there matching an address blocks it.
 * Source: `home`, `footer`, `journal`, `newsletter`.
 * Consent version `little-notes-v1` = "Yes, please email me Little Notes, the TLLC newsletter. I can unsubscribe at any time."
   Change the wording and the version together.
 * If row 1 doesn't match, the endpoint refuses to write.
 
 ## Behaviour
-* Email is trimmed and lower-cased; an active address is never added twice.
-* Signing up again after unsubscribing (box ticked again) reactivates the row and notes the history.
+* Email is trimmed and lower-cased; an address is never added twice.
+* Nothing becomes `Active` on its own. Confirm each `Pending` address by email first.
+* Signing up again after unsubscribing goes back to `Pending`. Suppressed addresses are never reactivated.
 * Rate limit: 5 tries a minute per address per server instance, plus a hidden honeypot field. Add a Vercel Firewall
   rate-limit rule on `/api/` for a site-wide limit.
 * Rare case: two sign-ups on different server instances in the same second could make two rows. Always send from
   a de-duplicated list; unsubscribe updates every matching row.
 * Volunteer and application forms do not feed this list.
+
+## Confirming new sign-ups (by hand)
+Filter `Subscribers` for `Pending`. From the Workspace address, email each person: "Did you ask to join Little Notes?
+Reply yes to confirm." When they reply yes, set `Active`. No reply: leave it `Pending`.
 
 ## Sending an edition by hand
 1. In a helper tab: `=UNIQUE(FILTER(Subscribers!B2:B, Subscribers!I2:I="Active"))`.

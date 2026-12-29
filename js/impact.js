@@ -30,6 +30,19 @@
       definition: 'Organisations that have agreed in writing to be named as partners.', period: '', ref: '' }
   ];
 
+  // Shown on the Impact page only, so other pages keep their layout.
+  var BENEFICIARIES = { id: 'beneficiaries', label: 'Beneficiaries reached', value: null, tone: 'butter',
+    note: 'Published only when a host confirms an aggregate number.',
+    definition: 'People a host confirms received or took part. Never counted from the number of items made.', period: '', ref: '' };
+
+  // One entry per delivered activity. Add year and programme only once confirmed; filters appear when they differ.
+  var RECORDS = [
+    { id: 'little-squishy-studio', name: 'Little Squishy Studio', activity: 'Squishy-Making + Letter Writing', location: 'Singapore, in person',
+      year: '', programme: '', summary: 'Our first creative activity paired squishy-making with letter writing, supported by a seven-member volunteer team.', art: '/assets/24e485ba4ef01f609b344698d613ec34.webp' }
+  ];
+  var STORIES = [];   // { quote, who, permission: true } - approved community stories only
+  var REPORTS = [];   // { year, title, url, approved: true } - published annual reports only
+
   // state: done, now (in progress) or next (planned). No dates are shown until they are confirmed.
   var TIMELINE = [
     { state: 'done', title: 'TLLC is founded', text: 'A youth-led creative volunteering community begins in Singapore.', art: '/assets/1bcabca61a7d675907dc0ebb576c5e62.png' },
@@ -61,5 +74,5 @@
     return true;
   }
 
-  window.TLLC_IMPACT = { asOf: AS_OF, METRICS: METRICS, TIMELINE: TIMELINE, STATE_LABEL: STATE_LABEL, STORY: STORY, get: get, show: show, apply: apply };
+  window.TLLC_IMPACT = { BENEFICIARIES: BENEFICIARIES, RECORDS: RECORDS, STORIES: STORIES, REPORTS: REPORTS, asOf: AS_OF, METRICS: METRICS, TIMELINE: TIMELINE, STATE_LABEL: STATE_LABEL, STORY: STORY, get: get, show: show, apply: apply };
 })();

@@ -469,7 +469,22 @@
     { id: 'india', slug: 'india', country: 'India', countryCode: 'IN', flag: '🇮🇳', status: 'forming', statusLabel: 'STATUS · FORMING', tagline: 'A new community of Little Creators is beginning to take shape.', href: '/india/', cta: 'Follow Chapter One →' }
   ];
 
+  // Named collaborative initiatives (a project is not a campaign). Status and scope as already published; add an outcome only once approved.
+  var PROJECTS = [
+    { id: 'across-generations-across-borders', name: 'Across Generations, Across Borders', programme: 'across-generations', status: 'First circle forming', done: false,
+      scope: 'A pilot with YSP: remote letter writers and local volunteers in Singapore.', outcome: '', href: '/projects/#across-generations' },
+    { id: 'little-activity-book', name: 'The Little Activity Book', programme: 'little-library', status: 'In development', done: false,
+      scope: 'Accessible printable activity books for community partners.', outcome: '', href: '/projects/#little-library' },
+    { id: 'sunshine-letters', name: 'The Sunshine Letters Project', programme: '', status: 'Confirmed', done: false,
+      scope: 'Warm, illustrated cards for seniors in Singapore. Partner and dates to be announced.', outcome: '', href: '/collection/' },
+    { id: 'squishy-letter-writing', name: 'Squishy-Making + Letter Writing', programme: '', status: 'Delivered', done: true,
+      scope: 'Our first local activity, in Singapore.', outcome: 'Delivered by a volunteer team of seven.', href: '/impact/#activities' },
+    { id: 'little-mentors', name: 'The Little Mentors', programme: '', status: 'Future only', done: false,
+      scope: 'Experienced volunteers guiding newer ones.', outcome: '', href: '/projects/' }
+  ];
+
   window.TLLC_DATA = {
+    PROJECTS: PROJECTS,
     CHAPTERS: CHAPTERS,
     EVENTS: EVENTS,
     WINDOWS: WINDOWS,
