@@ -314,6 +314,25 @@
     if (!iso) return '';
     try { return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(iso)); } catch (e) { return ''; }
   }
+  // Shared tags for the Journal and Gallery. An item may name { programme, campaign, project } ids;
+  // a journal article with none inherits the programmes of campaigns whose studios list it as a tutorial.
+  function tags(item) {
+    var out = [], seen = {};
+    function add(label, url) { if (label && !seen[url]) { seen[url] = 1; out.push({ label: label, href: url }); } }
+    function programme(id) { var p = PROGRAMMES[id]; if (p) add(p.name, p.href); }
+    var d = window.TLLC_DATA;
+    programme(item.programme);
+    d.CAMPAIGNS.forEach(function (c) { if (c.id === item.campaign) add(c.title, d.href(c)); });
+    d.PROJECTS.forEach(function (p) { if (p.id === item.project) add(p.name, '/projects/'); });
+    if (!out.length && item.slug) {
+      d.STUDIOS.forEach(function (st) {
+        if ((st.tutorials || []).indexOf(item.slug) < 0) return;
+        d.CAMPAIGNS.forEach(function (c) { if ((c.studioTags || []).indexOf(st.id) >= 0) programme(c.programme); });
+      });
+    }
+    return out.slice(0, 3);
+  }
+
   function href(slug) {
     return (typeof window !== 'undefined' && window.TLLC) ? '/campaigns/' + slug + '/' : 'Campaign.dc.html#' + slug;
   }
@@ -483,7 +502,7 @@
       scope: 'Experienced volunteers guiding newer ones.', outcome: '', href: '/projects/' }
   ];
 
-  window.TLLC_DATA = {
+  window.TLLC_DATA = { tags: tags,
     PROJECTS: PROJECTS,
     CHAPTERS: CHAPTERS,
     EVENTS: EVENTS,

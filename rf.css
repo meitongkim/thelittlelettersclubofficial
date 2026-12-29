@@ -803,3 +803,10 @@
 .llc-root .ch-pick { min-height: 40px; cursor: pointer; font-family: inherit; }
 .llc-root .ch-pick[aria-pressed="true"] { background: var(--ink); color: #FFF9F0; }
 @media (max-width: 640px) { .llc-root .ch-pin span { display: none; } .llc-root .ch-pin { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-width: 2px; } }
+
+/* ---- About: milestones; term table ---- */
+.llc-root .ms-line { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.llc-root .ms-item img { width: 72px; height: 72px; object-fit: contain; }
+.llc-root .ms-item--next { border-style: dashed; }
+.llc-root .pg-terms { width: 100%; border-collapse: collapse; background: #FFFDF8; border: 1.5px solid var(--line); border-radius: var(--radius-md); }
+.llc-root .pg-terms th, .llc-root .pg-terms td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1.5px dashed var(--line); }
