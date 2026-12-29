@@ -37,8 +37,28 @@ async function store(c, email, firstName, source) {
   await n.update(c, r.row, v);
 }
 
+// Preview only: GET ?check=sheet signs in to Google and reads the two tabs, to prove the real connection.
+// It writes nothing and returns a short status code, never anything from the sheet.
+async function check(req, res) {
+  if (n.limited(req, 'check', 5)) return n.json(res, 429, { check: 'rate_limited' });
+  const c = n.config(req);
+  if (!c) return n.json(res, 503, { check: 'not_configured' });
+  try {
+    await n.readRegister(c);
+    await n.suppressed(c, '');
+    return n.json(res, 200, { check: 'ok' });
+  } catch (e) {
+    const code = /^\w+$/.test((e && e.message) || '') ? e.message : 'failed';
+    console.error('sheet check failed', code);
+    return n.json(res, 502, { check: code });
+  }
+}
+
 module.exports = async function handler(req, res) {
-  if (req.method === 'GET') return n.json(res, 200, { open: isOpen(req) });
+  if (req.method === 'GET') {
+    if (process.env.VERCEL_ENV === 'preview' && /[?&]check=sheet(&|$)/.test(req.url || '')) return check(req, res);
+    return n.json(res, 200, { open: isOpen(req) });
+  }
   const body = await n.accept(req, res, 'sub', 5);
   if (!body) return;
   if (body.website) return n.json(res, 400, { ok: false, code: 'bad_request' }); // honeypot

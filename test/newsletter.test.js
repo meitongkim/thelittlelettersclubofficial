@@ -51,9 +51,9 @@ const subscribe = require('../api/subscribe');
 const unsubscribe = require('../api/unsubscribe');
 
 let ip = 0;
-async function call(handler, body, { method = 'POST', origin = 'https://site.test', from, type = 'application/json', oidc = OIDC } = {}) {
+async function call(handler, body, { url = '/api/subscribe/', method = 'POST', origin = 'https://site.test', from, type = 'application/json', oidc = OIDC } = {}) {
   const req = Readable.from(body === undefined ? [] : [Buffer.from(typeof body === 'string' ? body : JSON.stringify(body))]);
-  Object.assign(req, { method, headers: { host: 'site.test', origin, 'content-type': type, 'x-forwarded-for': from || '10.0.' + (++ip) + '.1', ...(oidc ? { 'x-vercel-oidc-token': oidc } : {}) } });
+  Object.assign(req, { url, method, headers: { host: 'site.test', origin, 'content-type': type, 'x-forwarded-for': from || '10.0.' + (++ip) + '.1', ...(oidc ? { 'x-vercel-oidc-token': oidc } : {}) } });
   let out = '';
   const res = { setHeader() {}, end(s) { out = s; } };
   await context.run({ headers: req.headers }, () => handler(req, res));
@@ -168,4 +168,21 @@ test('a refused sign-in logs a short code, never the token or address', async ()
     for (const step of ['sts', 'impersonate']) { reset(); fail = step; await call(subscribe, good('o@example.com')); }
   } finally { console.error = real; }
   assert.deepStrictEqual(lines, ['subscribe failed sts_403_unauthorized_client', 'subscribe failed impersonate_403']);
+});
+test('the sheet check works on previews only, reads without writing and returns no data', async () => {
+  const get = { method: 'GET', url: '/api/subscribe/?check=sheet' };
+  const before = process.env.VERCEL_ENV;
+  try {
+    for (const env of ['production', '']) {
+      reset(); process.env.VERCEL_ENV = env;
+      assert.deepStrictEqual(await call(subscribe, undefined, get), { status: 200, open: true });
+      assert.strictEqual(calls.length, 0);
+    }
+    process.env.VERCEL_ENV = 'preview';
+    reset(); rows.push(['id', 'p@example.com']);
+    assert.deepStrictEqual(await call(subscribe, undefined, get), { status: 200, check: 'ok' });
+    assert.ok(calls.filter((c) => c.includes('sheets.googleapis.com')).every((c) => c.startsWith('GET ')));
+    reset(); fail = 'impersonate';
+    assert.deepStrictEqual(await call(subscribe, undefined, get), { status: 502, check: 'impersonate_403' });
+  } finally { if (before === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = before; }
 });
