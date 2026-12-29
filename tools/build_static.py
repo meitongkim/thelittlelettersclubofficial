@@ -60,6 +60,8 @@ def fix_blob(s):
 def fix_links(s):
     def r(m):
         name, rest = m.group(1), m.group(2) or ''
+        if name == 'JournalArticle' and len(rest) > 1:
+            return '/journal/' + rest[1:] + '/'
         if name not in ROUTE:
             if not os.path.exists(os.path.join(PROJ, name + '.dc.html')):
                 print('  ! link to unknown page', name)
@@ -68,8 +70,21 @@ def fix_links(s):
     return re.sub(r'(?<![\w/.-])([A-Z][A-Za-z-]*)\.dc\.html(#[\w-]*)?', r, s)
 
 
+def fix_dynamic(s):
+    # Addresses the scripts assemble at run time, which the plain rewrites below can't see.
+    if "'/_blob/' + " in s:
+        def bare(m):
+            i = m.group(1)
+            if i not in blob_ext:
+                return m.group(0)
+            used_blobs.add(i)
+            return "'/assets/" + i + blob_ext[i] + "'"
+        s = re.sub(r"'([0-9a-f]{32})'", bare, s).replace("'/_blob/' + ", '')
+    return re.sub(r"'JournalArticle\.dc\.html#' \+ ([\w.]+)", r"'/journal/' + \1 + '/'", s)
+
+
 def fix(s):
-    return fix_links(fix_blob(s))
+    return fix_links(fix_blob(fix_dynamic(s)))
 
 
 ATTR = re.compile(r'''([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?''')
@@ -176,6 +191,11 @@ def esc(s):
 OPENING = ''
 
 
+# Vercel Web Analytics (cookieless page views). Collects only once enabled in the Vercel project.
+ANALYTICS = ['<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>',
+             '<script defer src="/_vercel/insights/script.js"></script>']
+
+
 def page_html(p, order):
     css, js, helm = [], [], []
     for n in order:
@@ -224,6 +244,7 @@ def page_html(p, order):
     lines += helm
     lines.append('<link rel="stylesheet" href="/loading-screen.css">')
     lines.append('<style>body{margin:0}</style>')
+    lines += ANALYTICS
     lines += ['</head>', '<body>', OPENING, '<script src="/js/loading-screen.js"></script>', '<div id="app"></div>']
     lines += ['<script src="/js/preact.min.js"></script>', '<script src="/js/tllc-runtime.js"></script>',
               '<script src="/js/asset-ext.js"></script>']
@@ -262,7 +283,7 @@ def main():
         with open(fn, 'w', encoding='utf-8') as f:
             f.write(page_html(p, order))
     # shared css/js
-    for f in ['tokens.css', 'site.css', 'motion.css', 'scrapbook.css', 'letterbox.css', 'rf.css', 'loading-screen.css']:
+    for f in ['tokens.css', 'site.css', 'motion.css', 'scrapbook.css', 'letterbox.css', 'rf.css', 'calendar.css', 'loading-screen.css']:
         if os.path.exists(os.path.join(PROJ, f)):
             open(os.path.join(OUT, f), 'w').write(fix_blob(open(os.path.join(PROJ, f)).read()))
     os.makedirs(os.path.join(OUT, 'ds/llc/components'), exist_ok=True)
@@ -271,7 +292,7 @@ def main():
     for f in ['motion.js', 'letterbox-model.js', 'loading-screen.js']:
         if os.path.exists(os.path.join(PROJ, f)):
             open(os.path.join(OUT, 'js', f), 'w').write(fix_blob(open(os.path.join(PROJ, f)).read()))
-    for f in ['campaigns.js', 'journal.js']:
+    for f in ['campaigns.js', 'journal.js', 'impact.js', 'calendar.js', 'newsletter.js']:
         if os.path.exists(os.path.join(PROJ, f)):
             open(os.path.join(OUT, 'js', f), 'w').write(fix(open(os.path.join(PROJ, f)).read()))
     reg = open(os.path.join(PROJ, 'letterbox-registry.js')).read()

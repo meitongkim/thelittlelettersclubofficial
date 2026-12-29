@@ -240,5 +240,17 @@
   "title": "Page not found · The Little Letters Club",
   "description": "This page could not be found.",
   "noindex": true
+ },
+ {
+  "route": "/newsletter/",
+  "component": "Newsletter",
+  "title": "Little Notes · The Little Letters Club",
+  "description": "Little Notes is The Little Letters Club's occasional newsletter: upcoming collections, creative guides and ways to volunteer."
+ },
+ {
+  "route": "/newsletter/unsubscribe/",
+  "component": "Unsubscribe",
+  "title": "Unsubscribe · Little Notes · The Little Letters Club",
+  "description": "Leave the Little Notes mailing list."
  }
 ]

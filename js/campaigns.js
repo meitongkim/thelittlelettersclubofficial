@@ -252,13 +252,13 @@
 
   // Art for the other campaigns (existing TLLC illustrations). Contribution text comes from the brief.
   var ART = {
-    'seasonal-letters-of-encouragement': 'fa7e14a253cbcfe269e9dcf2c4d63664', 'postcards-across-generations': '97a01464bd3805c12bf7c948ef1fcc7b',
-    'illustrated-mini-book-team': 'cdb4a9982399d8b4f379d72aa3a16294', 'bilingual-activity-sheets': 'cae7e9d19b46583263bff02dfaaa6150',
-    'craft-templates-for-a-workshop': '5f5795caf64ec9d7011a83e907effbba', 'programme-recap-writer': '02dad43b245f8c1e4f58c07ea00fee7a',
-    'short-video-editing': 'ddf2197f1b6162a2e344a418c25803a7'
+    'seasonal-letters-of-encouragement': '/assets/fa7e14a253cbcfe269e9dcf2c4d63664.webp', 'postcards-across-generations': '/assets/97a01464bd3805c12bf7c948ef1fcc7b.webp',
+    'illustrated-mini-book-team': '/assets/cdb4a9982399d8b4f379d72aa3a16294.png', 'bilingual-activity-sheets': '/assets/cae7e9d19b46583263bff02dfaaa6150.png',
+    'craft-templates-for-a-workshop': '/assets/5f5795caf64ec9d7011a83e907effbba.png', 'programme-recap-writer': '/assets/02dad43b245f8c1e4f58c07ea00fee7a.webp',
+    'short-video-editing': '/assets/ddf2197f1b6162a2e344a418c25803a7.png'
   };
   CAMPAIGNS.forEach(function (c) {
-    if (!c.art && ART[c.slug]) c.art = '/_blob/' + ART[c.slug];
+    if (!c.art && ART[c.slug]) c.art = ART[c.slug];
     if (!c.medium) c.medium = c.deliverables[0].what;
   });
 
@@ -333,7 +333,9 @@
     return out.slice(0, 3);
   }
 
-  function href(slug) {
+  function href(campaign) {
+    // Accepts a slug or the campaign itself.
+    var slug = campaign && campaign.slug ? campaign.slug : campaign;
     return (typeof window !== 'undefined' && window.TLLC) ? '/campaigns/' + slug + '/' : 'Campaign.dc.html#' + slug;
   }
   function mail(subject, body) {

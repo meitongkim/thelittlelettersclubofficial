@@ -143,6 +143,6 @@
     excerpt: 'Postcards From Our Community will be a little space for the voices of our creators, the lessons learned along the way and the ordinary moments that make volunteering meaningful. We\u2019ll share real reflections when contributors have chosen to share them.'
   };
 
-  function href(slug) { return (typeof window !== 'undefined' && window.TLLC) ? '/journal/' + slug + '/' : 'JournalArticle.dc.html#' + slug; }
+  function href(slug) { return (typeof window !== 'undefined' && window.TLLC) ? '/journal/' + slug + '/' : '/journal/' + slug + '/'; }
   window.TLLC_JOURNAL = { ARTICLES: ARTICLES, FEATURED: FEATURED, TEASER: TEASER, href: href };
 })();
