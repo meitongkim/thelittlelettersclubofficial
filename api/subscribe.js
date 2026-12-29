@@ -1,5 +1,6 @@
 // Little Notes sign-up.  GET -> { open }   POST -> { ok, stored }
-// Fails closed: nothing is accepted unless NEWSLETTER_OPEN is exactly "true" and the Sheet settings exist.
+// Fails closed: nothing is accepted unless NEWSLETTER_OPEN is exactly "true", the Sheet settings exist and
+// Vercel has issued this request an OIDC token.
 // "stored: true" is returned only after Google Sheets confirms a write. It does not mean the address is subscribed yet.
 'use strict';
 const crypto = require('crypto');
@@ -10,7 +11,7 @@ const CONSENT_VERSION = 'little-notes-v1';
 const SOURCES = ['home', 'footer', 'journal', 'newsletter'];
 const busy = new Map(); // one write per address at a time on this instance
 
-const isOpen = () => process.env.NEWSLETTER_OPEN === 'true' && !!n.config();
+const isOpen = (req) => process.env.NEWSLETTER_OPEN === 'true' && !!n.config(req);
 
 // New addresses are stored as "Pending". A person confirms them by email and only then sets "Active".
 // Every accepted request writes to the sheet, and the browser gets the same answer whatever the sheet already holds.
@@ -37,7 +38,7 @@ async function store(c, email, firstName, source) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method === 'GET') return n.json(res, 200, { open: isOpen() });
+  if (req.method === 'GET') return n.json(res, 200, { open: isOpen(req) });
   const body = await n.accept(req, res, 'sub', 5);
   if (!body) return;
   if (body.website) return n.json(res, 400, { ok: false, code: 'bad_request' }); // honeypot
@@ -45,11 +46,11 @@ module.exports = async function handler(req, res) {
   if (!email) return n.json(res, 400, { ok: false, code: 'invalid_email' });
   if (body.consent !== true) return n.json(res, 400, { ok: false, code: 'consent_required' });
   if (body.consentVersion !== CONSENT_VERSION) return n.json(res, 409, { ok: false, code: 'stale_form' });
-  if (!isOpen()) return n.json(res, 503, { ok: false, code: 'not_configured' });
+  if (!isOpen(req)) return n.json(res, 503, { ok: false, code: 'not_configured' });
   const source = SOURCES.includes(body.source) ? body.source : 'footer';
   const firstName = String(body.firstName || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60);
   try {
-    if (!busy.has(email)) busy.set(email, store(n.config(), email, firstName, source).finally(() => busy.delete(email)));
+    if (!busy.has(email)) busy.set(email, store(n.config(req), email, firstName, source).finally(() => busy.delete(email)));
     await busy.get(email);
     return n.json(res, 200, { ok: true, stored: true });
   } catch (e) {

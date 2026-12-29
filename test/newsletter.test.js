@@ -2,25 +2,31 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const crypto = require('crypto');
 const { Readable } = require('stream');
 
-const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const OIDC = 'vercel.oidc.token';
 const lib = require('../api/_lib/newsletter');
 let rows, fail, calls, blocklist;
 function reset(env) {
   rows = [lib.HEADERS.slice()]; fail = ''; calls = []; blocklist = [['Email']];
-  Object.assign(process.env, { NEWSLETTER_OPEN: 'true', GOOGLE_SERVICE_ACCOUNT_EMAIL: 'svc@example.iam.gserviceaccount.com',
-    GOOGLE_PRIVATE_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }).replace(/\n/g, '\\n'), NEWSLETTER_SHEET_ID: 'TEST', ALLOWED_ORIGINS: '' }, env);
+  Object.assign(process.env, { NEWSLETTER_OPEN: 'true', GCP_SERVICE_ACCOUNT_EMAIL: 'svc@example.iam.gserviceaccount.com', GCP_PROJECT_NUMBER: '123',
+    GCP_WORKLOAD_IDENTITY_POOL_ID: 'vercel', GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID: 'vercel', NEWSLETTER_SHEET_ID: 'TEST', ALLOWED_ORIGINS: '' }, env);
 }
 global.fetch = async (url, o = {}) => {
   calls.push((o.method || 'GET') + ' ' + url);
   const ok = (b) => ({ ok: true, status: 200, json: async () => b });
-  if (url.includes('oauth2.googleapis.com')) {
-    const [h, p, s] = new URLSearchParams(o.body).get('assertion').split('.');
-    assert.ok(crypto.verify('RSA-SHA256', Buffer.from(h + '.' + p), publicKey, Buffer.from(s, 'base64url')), 'token request is signed');
-    return ok({ access_token: 't', expires_in: 3600 });
+  if (url.startsWith('https://sts.googleapis.com/')) {
+    const b = JSON.parse(o.body);
+    assert.deepStrictEqual([b.subjectToken, b.audience], [OIDC, '//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/vercel/providers/vercel']);
+    return fail === 'sts' ? { ok: false, status: 403 } : ok({ access_token: 'federated', expires_in: 3600 });
   }
+  if (url.startsWith('https://iamcredentials.googleapis.com/')) {
+    assert.strictEqual(o.headers.Authorization, 'Bearer federated');
+    assert.deepStrictEqual(JSON.parse(o.body), { scope: ['https://www.googleapis.com/auth/spreadsheets'], lifetime: '900s' });
+    // already expired, so every request signs in again and the checks above run each time
+    return fail === 'impersonate' ? { ok: false, status: 403 } : ok({ accessToken: 'short', expireTime: new Date().toISOString() });
+  }
+  assert.strictEqual(o.headers.Authorization, 'Bearer short');
   if (fail === o.method) return { ok: false, status: 500, json: async () => ({}) };
   if (o.method === 'GET') return ok({ values: (decodeURIComponent(url).includes('Suppression List') ? blocklist : rows).map((r) => r.slice()) });
   assert.match(url, /valueInputOption=RAW/);
@@ -32,9 +38,9 @@ const subscribe = require('../api/subscribe');
 const unsubscribe = require('../api/unsubscribe');
 
 let ip = 0;
-async function call(handler, body, { method = 'POST', origin = 'https://site.test', from, type = 'application/json' } = {}) {
+async function call(handler, body, { method = 'POST', origin = 'https://site.test', from, type = 'application/json', oidc = OIDC } = {}) {
   const req = Readable.from(body === undefined ? [] : [Buffer.from(typeof body === 'string' ? body : JSON.stringify(body))]);
-  Object.assign(req, { method, headers: { host: 'site.test', origin, 'content-type': type, 'x-forwarded-for': from || '10.0.' + (++ip) + '.1' } });
+  Object.assign(req, { method, headers: { host: 'site.test', origin, 'content-type': type, 'x-forwarded-for': from || '10.0.' + (++ip) + '.1', ...(oidc ? { 'x-vercel-oidc-token': oidc } : {}) } });
   let out = '';
   const res = { setHeader() {}, end(s) { out = s; } };
   await handler(req, res);
@@ -42,12 +48,24 @@ async function call(handler, body, { method = 'POST', origin = 'https://site.tes
 }
 const good = (email, more) => ({ email, consent: true, consentVersion: 'little-notes-v1', source: 'home', website: '', ...more });
 
-test('closed unless NEWSLETTER_OPEN is true and the sheet is configured', async () => {
-  for (const env of [{ NEWSLETTER_OPEN: 'false' }, { GOOGLE_PRIVATE_KEY: '' }, { NEWSLETTER_SHEET_ID: '' }]) {
+test('closed unless NEWSLETTER_OPEN is true and keyless sign-in is configured', async () => {
+  for (const env of [{ NEWSLETTER_OPEN: 'false' }, { GCP_PROJECT_NUMBER: '' }, { GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID: '' }, { NEWSLETTER_SHEET_ID: '' }]) {
     reset(env);
     assert.strictEqual((await call(subscribe, undefined, { method: 'GET' })).open, false);
     const r = await call(subscribe, good('a@example.com'));
     assert.deepStrictEqual([r.status, r.ok, rows.length, calls.length], [503, false, 1, 0]);
+  }
+});
+test('no Vercel token means closed; a refused sign-in never reads or writes the sheet', async () => {
+  reset();
+  assert.strictEqual((await call(subscribe, undefined, { method: 'GET', oidc: '' })).open, false);
+  assert.strictEqual((await call(unsubscribe, undefined, { method: 'GET', oidc: '' })).ready, false);
+  assert.strictEqual((await call(subscribe, good('a@example.com'), { oidc: '' })).status, 503);
+  assert.strictEqual(calls.length, 0);
+  for (const step of ['sts', 'impersonate']) {
+    reset(); fail = step;
+    assert.strictEqual((await call(subscribe, good('a@example.com'))).status, 502);
+    assert.ok(!calls.some((c) => c.includes('sheets.googleapis.com')));
   }
 });
 test('rejects bad input, other sites and bots without touching the sheet', async () => {

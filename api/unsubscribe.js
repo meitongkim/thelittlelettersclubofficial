@@ -5,12 +5,12 @@
 const n = require('./_lib/newsletter');
 
 module.exports = async function handler(req, res) {
-  if (req.method === 'GET') return n.json(res, 200, { ready: !!n.config() });
+  if (req.method === 'GET') return n.json(res, 200, { ready: !!n.config(req) });
   const body = await n.accept(req, res, 'unsub', 5);
   if (!body) return;
   const email = n.cleanEmail(body.email);
   if (!email) return n.json(res, 400, { ok: false, code: 'invalid_email' });
-  const c = n.config();
+  const c = n.config(req);
   if (!c) return n.json(res, 503, { ok: false, code: 'not_configured' });
   try {
     const now = n.sgt();

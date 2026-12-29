@@ -791,3 +791,15 @@
   .llc-root .im-line li > .status { grid-column: 2; justify-self: start; }
   .llc-root .pg-empty { flex-direction: column; text-align: center; }
 }
+
+/* ---- Chapter map ---- */
+.llc-root .ch-map { position: relative; width: 100%; max-width: 1000px; align-self: center; border-radius: var(--radius-lg); background: #eef6fa; border: 1.5px solid var(--line); overflow: hidden; }
+.llc-root .ch-map > img { display: block; width: 100%; height: auto; }
+.llc-root .ch-pin { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border-radius: 50%; border: 3px solid #fff; background: #B23A5B; box-shadow: 0 2px 6px rgba(69, 38, 27, .35); cursor: pointer; }
+.llc-root .ch-pin--forming { background: #c9932f; }
+.llc-root .ch-pin[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.llc-root .ch-pin span { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); font: 600 13px/1.2 var(--font-sans); color: var(--ink); background: #FFFDF8; padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
+.llc-root .ch-pin--forming span { top: auto; bottom: 24px; }
+.llc-root .ch-pick { min-height: 40px; cursor: pointer; font-family: inherit; }
+.llc-root .ch-pick[aria-pressed="true"] { background: var(--ink); color: #FFF9F0; }
+@media (max-width: 640px) { .llc-root .ch-pin span { display: none; } .llc-root .ch-pin { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-width: 2px; } }

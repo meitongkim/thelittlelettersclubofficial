@@ -1,7 +1,8 @@
 // Shared by /api/subscribe and /api/unsubscribe. Files under api/_lib are not exposed as endpoints.
-// Subscribers live in a PRIVATE Google Sheet, reached with a service account. Credentials stay in
-// Vercel environment variables; nothing here is ever sent to the browser. No emails, names or request
-// bodies are logged, and no IP address is stored.
+// Subscribers live in a PRIVATE Google Sheet, reached as a Google service account. There is no key: Vercel's
+// signed OIDC token is exchanged for short-lived Google credentials (Workload Identity Federation).
+// Nothing here is ever sent to the browser. No emails, names, tokens or request bodies are logged, and no
+// IP address is stored.
 'use strict';
 const crypto = require('crypto');
 
@@ -73,26 +74,40 @@ function cleanEmail(v) {
 // Singapore time, e.g. 2027-01-05T09:00:00+08:00
 function sgt(date) { return new Date((date || new Date()).getTime() + 8 * 3600e3).toISOString().slice(0, 19) + '+08:00'; }
 
-// ---- Google Sheets ----
-function config() {
-  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL, sheet = process.env.NEWSLETTER_SHEET_ID;
-  const key = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
-  return email && sheet && key ? { email, sheet, key } : null;
+// ---- Google Sheets, with keyless sign-in ----
+// Docs: https://vercel.com/docs/oidc/gcp
+// Vercel puts a signed token for this deployment on each function request. Google only accepts it when the
+// Workload Identity provider's condition matches this team, project and environment.
+function config(req) {
+  const e = process.env;
+  const c = { sheet: e.NEWSLETTER_SHEET_ID, email: e.GCP_SERVICE_ACCOUNT_EMAIL, number: e.GCP_PROJECT_NUMBER,
+    pool: e.GCP_WORKLOAD_IDENTITY_POOL_ID, provider: e.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID,
+    oidc: (req && req.headers['x-vercel-oidc-token']) || '' };
+  return Object.values(c).every(Boolean) ? c : null;
 }
 
+async function post(url, body, bearer, label) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (bearer) headers.Authorization = 'Bearer ' + bearer;
+  const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(label + '_' + r.status);
+  return r.json();
+}
+
+// 1) swap the Vercel token for a federated token, 2) use it to borrow the collector account for 15 minutes,
+// with access to Sheets only. The result is held in memory and replaced before it expires.
 let token = null;
 async function accessToken(c) {
-  const now = Math.floor(Date.now() / 1000);
-  if (token && token.exp - 60 > now && token.for === c.email) return token.value;
-  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: c.email, scope: 'https://www.googleapis.com/auth/spreadsheets',
-    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
-  const assertion = unsigned + '.' + crypto.sign('RSA-SHA256', Buffer.from(unsigned), c.key).toString('base64url');
-  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }).toString() });
-  if (!r.ok) throw new Error('auth_' + r.status);
-  const d = await r.json();
-  token = { value: d.access_token, exp: now + (d.expires_in || 3600), for: c.email };
+  const audience = '//iam.googleapis.com/projects/' + c.number + '/locations/global/workloadIdentityPools/' + c.pool + '/providers/' + c.provider;
+  const key = audience + '|' + c.email;
+  if (token && token.key === key && token.exp - 60000 > Date.now()) return token.value;
+  const fed = await post('https://sts.googleapis.com/v1/token', {
+    grantType: 'urn:ietf:params:oauth:grant-type:token-exchange', audience,
+    scope: 'https://www.googleapis.com/auth/cloud-platform', requestedTokenType: 'urn:ietf:params:oauth:token-type:access_token',
+    subjectTokenType: 'urn:ietf:params:oauth:token-type:jwt', subjectToken: c.oidc }, '', 'sts');
+  const d = await post('https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/' + encodeURIComponent(c.email) + ':generateAccessToken',
+    { scope: ['https://www.googleapis.com/auth/spreadsheets'], lifetime: '900s' }, fed.access_token, 'impersonate');
+  token = { key, value: d.accessToken, exp: Date.parse(d.expireTime) };
   return token.value;
 }
 

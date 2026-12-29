@@ -465,8 +465,8 @@
 
   // ---- Chapters. status: home (active) or forming. Listing a chapter does not imply reach or impact there. ----
   var CHAPTERS = [
-    { id: 'singapore', slug: 'singapore', country: 'Singapore', countryCode: 'SG', flag: '🇸🇬', status: 'home', statusLabel: 'STATUS · ACTIVE · HOME CHAPTER', tagline: 'Where TLLC began.', href: '/about/', cta: 'Explore Singapore →' },
-    { id: 'india', slug: 'india', country: 'India', countryCode: 'IN', flag: '🇮🇳', status: 'forming', statusLabel: 'STATUS · FORMING', tagline: 'A new community of Little Creators is beginning to take shape.', href: '/india/', cta: 'Follow Chapter One →' }
+    { id: 'singapore', slug: 'singapore', country: 'Singapore', countryCode: 'SG', flag: '🇸🇬', status: 'home', pin: [78.8, 57.1], statusLabel: 'STATUS · ACTIVE · HOME CHAPTER', tagline: 'Where TLLC began.', href: '/about/', cta: 'Explore Singapore →' },
+    { id: 'india', slug: 'india', country: 'India', countryCode: 'IN', flag: '🇮🇳', status: 'forming', pin: [71.9, 43.1], statusLabel: 'STATUS · FORMING', tagline: 'A new community of Little Creators is beginning to take shape.', href: '/india/', cta: 'Follow Chapter One →' }
   ];
 
   // Named collaborative initiatives (a project is not a campaign). Status and scope as already published; add an outcome only once approved.

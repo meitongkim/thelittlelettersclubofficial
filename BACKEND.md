@@ -1,8 +1,8 @@
 # Little Notes: newsletter sign-up
 
 The site's sign-up form posts to `/api/subscribe` (a Vercel function), which writes to a **private Google Sheet**
-with a Google service account. Editions are written and sent by hand from Gmail. The browser never receives any
-credential, sheet ID or subscriber data.
+as a Google service account, without any key. Editions are written and sent by hand from Gmail. The browser never receives any
+token, sheet ID or subscriber data.
 
 The older Supabase version of the endpoint was never switched on and has been replaced
 (`supabase/newsletter_subscribers.sql` is no longer used).
@@ -18,16 +18,40 @@ The older Supabase version of the endpoint was never switched on and has been re
 Errors: 400 `invalid_email` / `consent_required` / `bad_request`, 403 `forbidden_origin`, 409 `stale_form`,
 429 `rate_limited`, 502 `store_failed`, 503 `not_configured`.
 
-## Environment variables (Vercel → Project → Settings → Environment Variables; names only here)
-| Name | Value | Secret |
-|---|---|---|
-| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | the service account's `client_email` | no |
-| `GOOGLE_PRIVATE_KEY` | the key's `private_key` (paste as is; `\n` sequences are handled) | **yes** |
-| `NEWSLETTER_SHEET_ID` | the ID in the sheet's address, between `/d/` and `/edit` | keep private |
-| `NEWSLETTER_OPEN` | `true` to accept sign-ups; anything else keeps the list closed | no |
-| `ALLOWED_ORIGINS` | optional extra origins, comma-separated (the site's own host is always allowed) | no |
+## Keyless sign-in (Vercel OIDC → Google Workload Identity Federation)
+No service account key exists or is needed. Vercel signs a token for each function request
+(header `x-vercel-oidc-token`); the function swaps it at Google's Security Token Service and borrows the
+collector account for 15 minutes, Sheets scope only. Docs: https://vercel.com/docs/oidc/gcp
 
-Use **different values for Preview and Production**: Preview points at a copy of the sheet used only for testing.
+| Setting | Value |
+|---|---|
+| Vercel team slug / ID | `meitongkims-projects` / `team_5ZFC9UM1uZHfRT2cIiYiHj3E` |
+| Vercel project name / ID | `thelittlelettersclubofficial` / `prj_Evup3ZaqgPlaKLuUKFVcf3lxewme` |
+| Vercel issuer mode | Team (Settings → Security → OIDC federation) |
+| Issuer URL | `https://oidc.vercel.com/meitongkims-projects` |
+| Allowed audience | `https://vercel.com/meitongkims-projects` |
+| Attribute mapping | `google.subject` = `assertion.sub` |
+| Attribute condition | `assertion.owner_id == "team_5ZFC9UM1uZHfRT2cIiYiHj3E" && assertion.project_id == "prj_Evup3ZaqgPlaKLuUKFVcf3lxewme" && assertion.environment == "preview"` |
+| Principal (role: Workload Identity User, on the collector account only) | `principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/vercel-tllc/subject/owner:meitongkims-projects:project:thelittlelettersclubofficial:environment:preview` |
+
+APIs to enable: IAM Service Account Credentials, Security Token Service, Google Sheets.
+
+Limits: Google sees the environment, not the git branch, so any Preview deployment of this project can sign in.
+The collector account can reach every sheet shared with it: keep it off the production sheet until launch, and
+prefer a separate account for Production.
+
+## Environment variables (Vercel; none of these is a password or key)
+| Name | Value |
+|---|---|
+| `GCP_PROJECT_NUMBER` | the Google Cloud project number |
+| `GCP_SERVICE_ACCOUNT_EMAIL` | the collector account's email |
+| `GCP_WORKLOAD_IDENTITY_POOL_ID` | `vercel-tllc` |
+| `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID` | `vercel` |
+| `NEWSLETTER_SHEET_ID` | the ID in the sheet's address, between `/d/` and `/edit` (keep private) |
+| `NEWSLETTER_OPEN` | `true` to accept sign-ups; anything else keeps the list closed |
+| `ALLOWED_ORIGINS` | optional extra origins, comma-separated (the site's own host is always allowed) |
+
+Set them for **Preview, branch `little-notes`** only, with the TEST sheet. Production stays unset.
 
 ## Sheet schema (tab `Subscribers`, row 1, this order)
 Subscriber ID · Email (private) · First Name (optional) · Subscribed At (SGT) · Source · Consent Given ·
