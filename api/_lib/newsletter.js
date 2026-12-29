@@ -86,7 +86,18 @@ function config(req) {
   const c = { sheet: e.NEWSLETTER_SHEET_ID, project: e.GCP_PROJECT_ID, number: e.GCP_PROJECT_NUMBER, email: e.GCP_SERVICE_ACCOUNT_EMAIL,
     pool: e.GCP_WORKLOAD_IDENTITY_POOL_ID, provider: e.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID,
     oidc: (req && req.headers['x-vercel-oidc-token']) || '' };
-  return Object.values(c).every(Boolean) ? c : null;
+  if (Object.values(c).every(Boolean)) return c;
+  report(c);
+  return null;
+}
+
+// Says which settings are missing, by name only, so a closed preview can be diagnosed from the Vercel logs.
+const NAMES = { sheet: 'NEWSLETTER_SHEET_ID', project: 'GCP_PROJECT_ID', number: 'GCP_PROJECT_NUMBER', email: 'GCP_SERVICE_ACCOUNT_EMAIL',
+  pool: 'GCP_WORKLOAD_IDENTITY_POOL_ID', provider: 'GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID', oidc: 'Vercel OIDC token' };
+function report(c) {
+  const missing = Object.keys(NAMES).filter((k) => !c[k]).map((k) => NAMES[k]);
+  if (process.env.NEWSLETTER_OPEN !== 'true') missing.push('NEWSLETTER_OPEN=true');
+  console.warn('newsletter not configured, missing: ' + missing.join(', '));
 }
 
 // One client per configuration. The library holds the short-lived token in memory and replaces it before it expires.
