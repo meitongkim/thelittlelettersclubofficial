@@ -42,7 +42,7 @@
   // so each response carries the campaign it belongs to. Set tested: true only after a test response
   // has reached the private Sheet with the right campaign ID.
   var FORMS = {
-    volunteer:    { code: 'F03', name: 'New volunteers',        responderUrl: 'https://forms.gle/k8q6s4PHvugnxLe26', campaignIdEntry: '', tested: true, access: 'public' },
+    volunteer:    { code: 'F03', name: 'New volunteers',        responderUrl: 'https://forms.gle/WsTnnxBqy1K5mht68', campaignIdEntry: '', tested: true, access: 'public' },
     registration: { code: 'F04', name: 'Campaign registration', responderUrl: '', campaignIdEntry: '', tested: false, access: 'public' },
     submission:   { code: 'F05', name: 'Creative submission',   responderUrl: '', campaignIdEntry: '', tested: false, access: 'public' },
     // 'accepted' forms are for confirmed volunteers only: send the link privately and leave responderUrl empty here.
