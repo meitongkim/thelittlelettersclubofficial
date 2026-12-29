@@ -319,7 +319,7 @@ TLLC.define("Unsubscribe", function (DCLogic) {
 // Unsubscribe. The server confirms the sheet was updated (or that the address isn't listed) before we say so.
 const ENDPOINT = '/api/unsubscribe';
 // Fallback: the F02 Google Form's responder link. Fill in only after it has been tested.
-const F02_URL = '';
+const F02_URL = 'https://forms.gle/Xca2sJb6Gazx46s99';
 const canSend = () => { const h = location.hostname || ''; return ['thelittlelettersclub.org', 'www.thelittlelettersclub.org', 'localhost', '127.0.0.1'].indexOf(h) > -1 || /\.vercel\.app$/.test(h); };
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { email: '', ready: false, checking: canSend(), status: 'idle', err: '' }; }
