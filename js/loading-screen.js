@@ -1,25 +1,32 @@
 /*
  * TLLC opening screen ("a little letter goes a long way").
- * Progressive enhancement: the overlay is plain HTML that starts hidden. It appears only on the first page
- * of a visit (sessionStorage), only if the page is not ready within 100 ms, and closes as soon as the app
- * has rendered and the first hero image is loaded. It never waits for the animation to finish, shows no
- * fake progress, and always closes within 2.5 s. Reduced motion: never shown.
+ * Progressive enhancement: the overlay is plain HTML that starts hidden. It appears every time a page is
+ * opened or reloaded, but not when someone clicks between pages of the site. It stays long enough for the
+ * letter to travel, closes once the page is ready, shows no fake progress and always closes within 2.5 s.
+ * Reduced motion: a still version (see the CSS).
  */
 (function () {
   'use strict';
   var opening = document.getElementById('tllc-opening');
   if (!opening) return;
   var skip = document.getElementById('tllc-opening-skip');
-  var KEY = 'tllc-opening-v2';
-  var already = false;
-  try { already = sessionStorage.getItem(KEY) === '1'; } catch (_) {}
-  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var done = false, shown = false, showTimer, slowTimer, failTimer;
+  var MIN = 1600; // long enough to be seen
+  var internal = false;
+  try {
+    var nav = performance.getEntriesByType('navigation')[0];
+    var type = nav ? nav.type : 'navigate';
+    internal = type === 'back_forward' || (type === 'navigate' && document.referrer.indexOf(location.origin + '/') === 0);
+  } catch (_) {}
+  var started = Date.now();
+  var done = false, shown = false, slowTimer, failTimer, waitTimer;
 
   function close(focusMain) {
     if (done) return;
+    // Unless the visitor skips, stay for the minimum time.
+    var left = MIN - (Date.now() - started);
+    if (!focusMain && shown && left > 0) { clearTimeout(waitTimer); waitTimer = setTimeout(function () { close(false); }, left); return; }
     done = true;
-    clearTimeout(showTimer); clearTimeout(slowTimer); clearTimeout(failTimer);
+    clearTimeout(slowTimer); clearTimeout(failTimer); clearTimeout(waitTimer);
     document.removeEventListener('keydown', onKey);
     if (!shown) { opening.hidden = true; return; }
     opening.classList.add('tllc-opening--out');
@@ -50,10 +57,9 @@
   function onKey(e) { if (e.key === 'Escape' && shown && !done) close(true); }
 
   window.TLLCOpening = { ready: ready, close: close };
-  if (already || reduced) { done = true; return; }
-  try { sessionStorage.setItem(KEY, '1'); } catch (_) {}
-  // Don't flash the overlay for instant loads.
-  showTimer = setTimeout(function () { if (!done) { shown = true; opening.hidden = false; } }, 100);
+  if (internal) { done = true; return; }
+  shown = true;
+  opening.hidden = false;
   // For slow loads, add one gentle line; the postcard keeps bobbing. No percentage.
   slowTimer = setTimeout(function () { if (!done) opening.classList.add('tllc-opening--slow'); }, 1400);
   failTimer = setTimeout(function () { close(false); }, 2500);
