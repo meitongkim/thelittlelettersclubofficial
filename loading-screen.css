@@ -35,7 +35,7 @@
 .tllc-opening-skip:focus-visible{outline:3px solid var(--rose-deep);outline-offset:3px}
 @media(max-width:760px){.tllc-opening-tape{top:12%;left:0;width:90px}.tllc-opening-lumi{right:2%;bottom:8%;width:75px}.tllc-opening-art{max-height:31vh}.tllc-opening-kicker{font-size:9px;letter-spacing:1.5px}}
 @media(max-height:500px){.tllc-opening-logo{width:55px}.tllc-opening-art{max-height:25vh}.tllc-opening-title{font-size:28px}.tllc-opening-tagline{font-size:18px}.tllc-opening-lumi{display:none}}
-@media(prefers-reduced-motion:reduce){.tllc-opening{display:none!important}.tllc-opening *{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.tllc-opening,.tllc-opening *{animation:none!important;transition:none!important}}
 .tllc-opening-corner{position:absolute;left:0;top:0;width:min(220px,30vw);height:auto;z-index:-1;opacity:.92}
 .tllc-opening-slow{margin:2px 0 8px;font:700 18px/1.2 var(--font-hand);color:var(--mocha-brown);opacity:0;transition:opacity .4s ease}
 .tllc-opening--slow .tllc-opening-slow{opacity:1}
