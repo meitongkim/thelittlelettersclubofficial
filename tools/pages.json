@@ -66,6 +66,12 @@
   "description": "The Little Letters Club's scrapbook calendar: upcoming, tentative and completed workshops and creative sessions, with venue and accessibility details."
  },
  {
+  "route": "/fellowship/",
+  "component": "Fellowship",
+  "title": "The Little Creative Fellowship · The Little Letters Club",
+  "description": "A free, four-week remote creative impact and community engagement programme from The Little Letters Club. Cohort 01 is planned for 15 February to 14 March 2027."
+ },
+ {
   "route": "/exco/",
   "component": "Exco",
   "title": "Join the Founding EXCO · The Little Letters Club",

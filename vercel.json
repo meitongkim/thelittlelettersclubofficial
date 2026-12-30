@@ -52,6 +52,11 @@
       "permanent": true
     },
     {
+      "source": "/fellowship.html",
+      "destination": "/fellowship/",
+      "permanent": true
+    },
+    {
       "source": "/exco.html",
       "destination": "/exco/",
       "permanent": true

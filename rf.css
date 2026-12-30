@@ -93,7 +93,7 @@
 .rf-home #intro-video .rf-video { gap: 32px; }
 @media (min-width: 901px) { .rf-home #intro-video .rf-video { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); } }
 .rf-home #intro-video .stack { gap: 10px !important; align-items: center; }
-.rf-home > .sec#intro-video .rf-video { grid-template-columns: minmax(0, 1fr); max-width: clamp(920px, calc((100vh - 200px) * 16 / 9), 1200px); margin-inline: auto; text-align: center; }
+.rf-home > .sec#intro-video .rf-video { grid-template-columns: minmax(0, 1fr); max-width: clamp(828px, calc((100vh - 200px) * 16 / 9 * .9), 1080px); margin-inline: auto; text-align: center; }
 .rf-home #intro-video .row { justify-content: center; }
 /* Film section: tape and Lumi on the frame, polaroids in the side margins */
 .rf-home > .sec#intro-video { position: relative; }
@@ -909,3 +909,49 @@
 
 /* footer social link written as a word */
 .llc-root .ft-ig.ft-ig--word { width: auto; padding: 0 14px; border-radius: 999px; font: 600 13px/1 var(--font-sans); text-decoration: none; }
+
+/* The Little Creative Fellowship */
+.llc-root .fw-sec { padding: 72px 0; }
+.llc-root .fw-head { text-align: center; margin-bottom: 40px; }
+.llc-root .fw-head .llc-h2 { margin: 0; }
+.llc-root .fw-hero { padding-top: 48px; }
+.llc-root .fw-hero__grid { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: center; }
+.llc-root .fw-hero__copy { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.llc-root .fw-hero__copy > * { margin: 0; }
+.llc-root .fw-hero__art { width: 100%; max-width: 440px; height: auto; justify-self: center; }
+.llc-root .fw-tag { font-size: 28px; }
+.llc-root .fw-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.llc-root .fw-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.llc-root .fw-facts > div { background: #FFF9F0; border: 1.5px dashed var(--line); border-radius: 16px; padding: 20px 22px; }
+.llc-root .fw-facts dt, .llc-root .fw-deliv dt { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8B6F61; }
+.llc-root .fw-facts dd { margin: 6px 0 0; font-weight: 600; }
+.llc-root .fw-note { text-align: center; max-width: 680px; margin: 28px auto 0; }
+.llc-root .fw-grid { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; }
+.llc-root .fw-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.llc-root .fw-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.llc-root .fw-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.llc-root .fw-card { display: flex; flex-direction: column; gap: 12px; padding: clamp(22px, 2.6vw, 34px); }
+.llc-root .fw-card > * { margin: 0; }
+.llc-root .fw-card__art { width: 140px; height: 110px; object-fit: contain; object-position: left center; }
+.llc-root .fw-deliv { display: grid; gap: 12px; padding-top: 16px; border-top: 1.5px dashed var(--line); }
+.llc-root .fw-deliv dd { margin: 4px 0 0; }
+.llc-root .fw-num { font: 700 36px/1 'Gaegu', cursive; color: #B23A5B; }
+.llc-root .fw-out { margin-top: auto; padding-top: 12px; border-top: 1.5px dashed var(--line); font-size: 14px; }
+.llc-root ul.fw-list { padding-left: 20px; }
+.llc-root .fw-dates { list-style: none; padding: 0; margin: 0 auto; max-width: 720px; }
+.llc-root .fw-dates li { display: grid; grid-template-columns: 180px 1fr; gap: 16px; padding: 14px 4px; border-bottom: 1.5px dashed var(--line); }
+.llc-root .fw-faq { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+.llc-root .fw-faq details { background: #FFF9F0; border: 1.5px solid #E8B8BE; border-radius: 16px; padding: 18px 22px; }
+.llc-root .fw-faq summary { cursor: pointer; font-weight: 600; }
+.llc-root .fw-faq p { margin: 12px 0 0; }
+.llc-root .fw-apply { max-width: 720px; margin: 0 auto; text-align: center; }
+@media (max-width: 1000px) {
+  .llc-root .fw-facts, .llc-root .fw-grid--4, .llc-root .fw-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .llc-root .fw-sec { padding: 48px 0; }
+  .llc-root .fw-hero__grid, .llc-root .fw-grid--2, .llc-root .fw-grid--3, .llc-root .fw-grid--4 { grid-template-columns: minmax(0, 1fr); }
+  .llc-root .fw-hero__art { max-width: 280px; }
+  .llc-root .fw-dates li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (max-width: 420px) { .llc-root .fw-facts { grid-template-columns: minmax(0, 1fr); } }
