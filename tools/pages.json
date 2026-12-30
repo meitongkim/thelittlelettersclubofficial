@@ -66,6 +66,12 @@
   "description": "The Little Letters Club's scrapbook calendar: upcoming, tentative and completed workshops and creative sessions, with venue and accessibility details."
  },
  {
+  "route": "/volunteer-hours/",
+  "component": "VolunteerHours",
+  "title": "Volunteer Hours and Recognition · The Little Letters Club",
+  "description": "How volunteer hours are claimed, checked and recorded at The Little Letters Club."
+ },
+ {
   "route": "/fellowship/",
   "component": "Fellowship",
   "title": "The Little Creative Fellowship · The Little Letters Club",

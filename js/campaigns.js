@@ -42,7 +42,7 @@
   // so each response carries the campaign it belongs to. Set tested: true only after a test response
   // has reached the private Sheet with the right campaign ID.
   var FORMS = {
-    volunteer:    { code: 'F03', name: 'New volunteers',        responderUrl: 'https://forms.gle/WsTnnxBqy1K5mht68', campaignIdEntry: '', tested: true, access: 'public' },
+    volunteer:    { code: 'F03', name: 'New volunteers',        responderUrl: (window.TLLC_FORMS && window.TLLC_FORMS.url('F03')) || '', campaignIdEntry: '', tested: true, access: 'public' },
     registration: { code: 'F04', name: 'Campaign registration', responderUrl: '', campaignIdEntry: '', tested: false, access: 'public' },
     submission:   { code: 'F05', name: 'Creative submission',   responderUrl: '', campaignIdEntry: '', tested: false, access: 'public' },
     // 'accepted' forms are for confirmed volunteers only: send the link privately and leave responderUrl empty here.
@@ -443,6 +443,16 @@
   });
 
   // Later 2027 windows: month only, planning stage, reviewed each quarter. Not campaign records yet.
+  // Weekly Creative Table: add an assignment only after it is approved. The same records feed every view.
+  // Fields: taskId, campaignId, title, studio, audience, description, materials, output, estimatedTime,
+  // registration, opens, deadline (ISO with time zone, e.g. '2027-02-07T23:59:00+08:00'), timeZone,
+  // formId ('F05-A' to 'F05-D'), reviewPeriod, claimPeriod, approved (true only after approval).
+  var ASSIGNMENTS = [];
+  function openAssignments(now) {
+    var t = (now || new Date()).getTime();
+    return ASSIGNMENTS.filter(function (a) { return a.approved === true && t >= Date.parse(a.opens) && t <= Date.parse(a.deadline); });
+  }
+
   var WINDOWS = [
     { id: 'w-2027-03', from: '2027-03', to: '2027-03', title: 'The Sunshine Letters Project', output: 'Cheerful illustrated cards' },
     { id: 'w-2027-04', from: '2027-04', to: '2027-04', title: 'Little Letters to Earth', output: 'Environmental awareness artwork' },
@@ -504,7 +514,7 @@
       scope: 'Experienced volunteers guiding newer ones.', outcome: '', href: '/projects/' }
   ];
 
-  window.TLLC_DATA = { tags: tags,
+  window.TLLC_DATA = { ASSIGNMENTS: ASSIGNMENTS, openAssignments: openAssignments, tags: tags,
     PROJECTS: PROJECTS,
     CHAPTERS: CHAPTERS,
     EVENTS: EVENTS,

@@ -247,8 +247,8 @@ def page_html(p, order):
     lines += ANALYTICS
     lines += ['</head>', '<body>', OPENING, '<script src="/js/loading-screen.js"></script>', '<div id="app"></div>']
     lines += ['<script src="/js/preact.min.js"></script>', '<script src="/js/tllc-runtime.js"></script>',
-              '<script src="/js/asset-ext.js"></script>']
-    lines += ['<script src="%s"></script>' % u for u in js]
+              '<script src="/js/asset-ext.js"></script>', '<script src="/js/forms.js"></script>']
+    lines += ['<script src="%s"></script>' % u for u in js if u != '/js/forms.js']
     lines += [
               '<noscript><p style="font-family:sans-serif;padding:24px">The Little Letters Club website needs JavaScript turned on. '
               'You can also write to us at <a href="mailto:office@thelittlelettersclubsg.com">office@thelittlelettersclubsg.com</a>.</p></noscript>']
@@ -292,7 +292,7 @@ def main():
     for f in ['motion.js', 'letterbox-model.js', 'loading-screen.js']:
         if os.path.exists(os.path.join(PROJ, f)):
             open(os.path.join(OUT, 'js', f), 'w').write(fix_blob(open(os.path.join(PROJ, f)).read()))
-    for f in ['campaigns.js', 'journal.js', 'impact.js', 'calendar.js', 'newsletter.js']:
+    for f in ['forms.js', 'campaigns.js', 'journal.js', 'impact.js', 'calendar.js', 'newsletter.js']:
         if os.path.exists(os.path.join(PROJ, f)):
             open(os.path.join(OUT, 'js', f), 'w').write(fix(open(os.path.join(PROJ, f)).read()))
     reg = open(os.path.join(PROJ, 'letterbox-registry.js')).read()

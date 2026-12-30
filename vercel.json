@@ -52,6 +52,11 @@
       "permanent": true
     },
     {
+      "source": "/volunteer-hours.html",
+      "destination": "/volunteer-hours/",
+      "permanent": true
+    },
+    {
       "source": "/fellowship.html",
       "destination": "/fellowship/",
       "permanent": true
